@@ -27,10 +27,23 @@
   --color-brand-solid:       #1c62f5;
   --color-brand-solid-hover: #154de1;
 
-  /* Code block is dark in both themes */
-  --color-code:      #0f172a;
-  --color-code-bar:  #1e293b;
-  --color-code-line: #1e293b;
+  /* Code block and syntax-token palette */
+  --color-code:      #f8fafc;
+  --color-code-bar:  #e2e8f0;
+  --color-code-line: #cbd5e1;
+  --color-code-fg:    #334155;
+  --color-code-muted: #64748b;
+  --color-code-keyword: #7c3aed;
+  --color-code-string: #b45309;
+  --color-code-comment: #16a34a;
+  --color-code-number: #0f766e;
+  --color-code-function: #1d4ed8;
+  --color-code-builtin: #0891b2;
+  --color-code-variable: #be185d;
+  --color-code-module: #0f766e;
+  --color-code-property: #7c3aed;
+  --color-code-operator: #475569;
+  --color-code-punctuation: #64748b;
 
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -66,6 +79,19 @@
   --color-code:      #0a0f1d;
   --color-code-bar:  #151e33;
   --color-code-line: #243049;
+  --color-code-fg:    #dbeafe;
+  --color-code-muted: #94a3b8;
+  --color-code-keyword: #c084fc;
+  --color-code-string: #fbbf24;
+  --color-code-comment: #86efac;
+  --color-code-number: #5eead4;
+  --color-code-function: #60a5fa;
+  --color-code-builtin: #22d3ee;
+  --color-code-variable: #f9a8d4;
+  --color-code-module: #67e8f9;
+  --color-code-property: #c4b5fd;
+  --color-code-operator: #cbd5e1;
+  --color-code-punctuation: #94a3b8;
 
   /* brand */
   --color-brand-50:  color-mix(in oklab, #3382ff 13%, #0b1120);
@@ -112,6 +138,18 @@
   --color-sky-200: color-mix(in oklab, #0ea5e9 32%, #0b1120);
   --color-sky-700: #7dd3fc;
 }
+
+.code-token-keyword { color: var(--color-code-keyword); }
+.code-token-string { color: var(--color-code-string); }
+.code-token-comment { color: var(--color-code-comment); font-style: italic; }
+.code-token-number { color: var(--color-code-number); }
+.code-token-function { color: var(--color-code-function); }
+.code-token-builtin { color: var(--color-code-builtin); }
+.code-token-variable { color: var(--color-code-variable); }
+.code-token-module { color: var(--color-code-module); }
+.code-token-property { color: var(--color-code-property); }
+.code-token-operator { color: var(--color-code-operator); }
+.code-token-punctuation { color: var(--color-code-punctuation); }
 
 /* ==================================================================
  * Base
