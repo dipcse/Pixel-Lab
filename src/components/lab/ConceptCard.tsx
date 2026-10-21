@@ -8,7 +8,7 @@ export const ConceptCard: React.FC<{
   intuition?: string;
   parametersHint?: React.ReactNode;
 }> = ({ formula, intuition, parametersHint }) => (
-  <aside className="space-y-4 lg:sticky lg:top-24">
+  <aside className="space-y-4 lg:sticky lg:top-32">
     {formula && (
       <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-4">
         <div className="flex items-center gap-2 text-brand-800 font-semibold text-sm mb-2">

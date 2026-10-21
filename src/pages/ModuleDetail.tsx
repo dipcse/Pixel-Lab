@@ -13,7 +13,7 @@ export const ModuleDetail: React.FC = () => {
   const exps = getExperimentsByModule(mod.id);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="page-container py-10">
       <Breadcrumbs
         items={[
           { label: "Home", to: "/" },

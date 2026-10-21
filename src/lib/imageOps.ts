@@ -635,10 +635,10 @@ export function drawHistogram(
   const w = target.width;
   const h = target.height;
   const ctx = target.getContext("2d")!;
-  ctx.fillStyle = "#f8fafc";
-  ctx.fillRect(0, 0, w, h);
+  // Transparent background + translucent grid so the plot works on both themes
+  ctx.clearRect(0, 0, w, h);
 
-  ctx.strokeStyle = "#e2e8f0";
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
   ctx.lineWidth = 1;
   for (let i = 1; i < 4; i++) {
     const y = (h / 4) * i;

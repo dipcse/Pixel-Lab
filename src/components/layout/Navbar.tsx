@@ -1,27 +1,61 @@
 import React from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { FlaskConical } from "lucide-react";
-import { APP_NAME } from "../../lib/constants";
+import { GithubIcon } from "../common/GithubIcon";
+import { APP_NAME, REPO_URL } from "../../lib/constants";
+import { ThemeToggle } from "./ThemeToggle";
 
-const linkCls = ({ isActive }: { isActive: boolean }) =>
-  `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-    isActive ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:text-slate-900"
-  }`;
+const base =
+  "px-2.5 sm:px-3 py-2 rounded-md text-sm font-medium transition-colors";
+const on = "bg-brand-50 text-brand-700";
+const off = "text-slate-600 hover:text-slate-900 hover:bg-slate-100";
 
-export const Navbar: React.FC = () => (
-  <header className="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-slate-200">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <Link to="/" className="flex items-center gap-2">
-        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 grid place-items-center text-white">
-          <FlaskConical size={20} />
+export const Navbar: React.FC = () => {
+  const { pathname } = useLocation();
+  // "Modules" stays highlighted on module and experiment pages too.
+  const modulesActive =
+    pathname.startsWith("/modules") || pathname.startsWith("/experiments");
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-surface/80 backdrop-blur">
+      <div className="page-container flex h-16 items-center justify-between gap-3">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${APP_NAME} home`}>
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-[#154de1] text-white shadow-sm">
+            <FlaskConical size={20} />
+          </span>
+          <span className="hidden text-lg font-bold tracking-tight text-slate-900 min-[400px]:inline">
+            {APP_NAME}
+          </span>
+        </Link>
+
+        <div className="flex items-center gap-1 sm:gap-2">
+          <nav className="flex items-center gap-0.5 sm:gap-1" aria-label="Main">
+            <NavLink to="/" end className={({ isActive }) => `${base} ${isActive ? on : off}`}>
+              Home
+            </NavLink>
+            <Link to="/modules" className={`${base} ${modulesActive ? on : off}`} aria-current={modulesActive ? "page" : undefined}>
+              Modules
+            </Link>
+            <NavLink to="/about" className={({ isActive }) => `${base} ${isActive ? on : off}`}>
+              About
+            </NavLink>
+          </nav>
+
+          <span className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" aria-hidden />
+
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Pixel-Lab on GitHub"
+            title="View on GitHub"
+            className="hidden h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-surface text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:grid"
+          >
+            <GithubIcon size={17} />
+          </a>
+          <ThemeToggle />
         </div>
-        <span className="font-bold text-lg text-slate-900">{APP_NAME}</span>
-      </Link>
-      <nav className="flex items-center gap-1">
-        <NavLink to="/" className={linkCls} end>Home</NavLink>
-        <NavLink to="/modules" className={linkCls}>Modules</NavLink>
-        <NavLink to="/about" className={linkCls}>About</NavLink>
-      </nav>
-    </div>
-  </header>
-);
+      </div>
+    </header>
+  );
+};

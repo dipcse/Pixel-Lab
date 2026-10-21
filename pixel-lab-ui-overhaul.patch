@@ -1,0 +1,2488 @@
+diff --git a/index.html b/index.html
+index 240c41a..06b6946 100644
+--- a/index.html
++++ b/index.html
+@@ -2,10 +2,32 @@
+ <html lang="en">
+   <head>
+     <meta charset="UTF-8" />
+-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
++    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <meta name="description" content="Pixel-Lab — Virtual Lab for Digital Image Processing" />
++    <meta name="color-scheme" content="light dark" />
+     <title>Pixel-Lab | Digital Image Processing Virtual Lab</title>
++
++    <!-- Apply the saved / system theme before first paint (prevents a flash) -->
++    <script>
++      (function () {
++        try {
++          var t = localStorage.getItem("pixel-lab-theme");
++          if (t !== "light" && t !== "dark") {
++            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
++          }
++          document.documentElement.classList.toggle("dark", t === "dark");
++        } catch (e) {}
++      })();
++    </script>
++
++    <link rel="preconnect" href="https://fonts.googleapis.com" />
++    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
++    <link
++      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
++      rel="stylesheet"
++    />
++
+     <!-- OpenCV.js from CDN -->
+     <script async src="https://docs.opencv.org/4.10.0/opencv.js"></script>
+   </head>
+@@ -13,4 +35,4 @@
+     <div id="root"></div>
+     <script type="module" src="/src/main.tsx"></script>
+   </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/public/favicon.svg b/public/favicon.svg
+new file mode 100644
+index 0000000..d23fb5e
+--- /dev/null
++++ b/public/favicon.svg
+@@ -0,0 +1,14 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
++  <rect width="32" height="32" rx="8" fill="#1c62f5"/>
++  <g fill="#fff">
++    <rect x="7"  y="7"  width="6" height="6" rx="1.5" opacity=".95"/>
++    <rect x="15" y="7"  width="6" height="6" rx="1.5" opacity=".55"/>
++    <rect x="23" y="7"  width="3" height="6" rx="1.5" opacity=".3"/>
++    <rect x="7"  y="15" width="6" height="6" rx="1.5" opacity=".55"/>
++    <rect x="15" y="15" width="6" height="6" rx="1.5" opacity=".95"/>
++    <rect x="23" y="15" width="3" height="6" rx="1.5" opacity=".55"/>
++    <rect x="7"  y="23" width="6" height="3" rx="1.5" opacity=".3"/>
++    <rect x="15" y="23" width="6" height="3" rx="1.5" opacity=".55"/>
++    <rect x="23" y="23" width="3" height="3" rx="1.5" opacity=".95"/>
++  </g>
++</svg>
+diff --git a/src/components/common/CodeBlock.tsx b/src/components/common/CodeBlock.tsx
+index 2dc1dac..728765b 100644
+--- a/src/components/common/CodeBlock.tsx
++++ b/src/components/common/CodeBlock.tsx
+@@ -12,8 +12,8 @@ export const CodeBlock: React.FC<{ code: string; language?: string }> = ({
+     setTimeout(() => setCopied(false), 1500);
+   };
+   return (
+-    <div className="relative rounded-lg overflow-hidden border border-slate-800 bg-slate-900">
+-      <div className="flex items-center justify-between px-3 py-2 bg-slate-800 text-slate-300 text-xs">
++    <div className="relative rounded-lg overflow-hidden border border-code-line bg-code">
++      <div className="flex items-center justify-between px-3 py-2 bg-code-bar text-[#cbd5e1] text-xs">
+         <span className="font-mono">{language}</span>
+         <button
+           onClick={copy}
+@@ -24,7 +24,7 @@ export const CodeBlock: React.FC<{ code: string; language?: string }> = ({
+           {copied ? "Copied" : "Copy"}
+         </button>
+       </div>
+-      <pre className="p-4 text-sm text-slate-100 overflow-x-auto">
++      <pre className="p-4 text-[13px] leading-relaxed font-mono text-[#f1f5f9] overflow-x-auto">
+         <code>{code}</code>
+       </pre>
+     </div>
+diff --git a/src/components/common/GithubIcon.tsx b/src/components/common/GithubIcon.tsx
+new file mode 100644
+index 0000000..aee42a7
+--- /dev/null
++++ b/src/components/common/GithubIcon.tsx
+@@ -0,0 +1,18 @@
++import React from "react";
++
++/** lucide-react v1 dropped brand icons, so GitHub's mark is inlined here. */
++export const GithubIcon: React.FC<{ size?: number; className?: string }> = ({
++  size = 16,
++  className,
++}) => (
++  <svg
++    width={size}
++    height={size}
++    viewBox="0 0 16 16"
++    fill="currentColor"
++    aria-hidden="true"
++    className={className}
++  >
++    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
++  </svg>
++);
+diff --git a/src/components/common/Markdown.tsx b/src/components/common/Markdown.tsx
+index 5d00f96..6f3efde 100644
+--- a/src/components/common/Markdown.tsx
++++ b/src/components/common/Markdown.tsx
+@@ -1,52 +1,9 @@
+ import React from "react";
+-import { renderMath, inlineMath } from "../../lib/math";
++import { renderMath } from "../../lib/math";
+ 
+ /* =========================================================================
+  * Tiny inline renderer: **bold**, *italic*, `code`, $math$
+  * ========================================================================= */
+-const MATH_MAP: Array<[RegExp, string]> = [
+-  // Greek letters
+-  [/\\alpha\b/g, "α"], [/\\beta\b/g, "β"], [/\\gamma\b/g, "γ"],
+-  [/\\delta\b/g, "δ"], [/\\epsilon\b/g, "ε"], [/\\theta\b/g, "θ"],
+-  [/\\lambda\b/g, "λ"], [/\\mu\b/g, "μ"], [/\\nu\b/g, "ν"],
+-  [/\\pi\b/g, "π"], [/\\rho\b/g, "ρ"], [/\\sigma\b/g, "σ"],
+-  [/\\tau\b/g, "τ"], [/\\phi\b/g, "φ"], [/\\omega\b/g, "ω"],
+-  [/\\Delta\b/g, "Δ"], [/\\Sigma\b/g, "Σ"], [/\\Omega\b/g, "Ω"],
+-  [/\\sigma_B\b/g, "σ_B"],
+-  // Operators
+-  [/\\ominus\b/g, "⊖"], [/\\oplus\b/g, "⊕"], [/\\circ\b/g, "∘"],
+-  [/\\bullet\b/g, "•"], [/\\cdot\b/g, "·"], [/\\times\b/g, "×"],
+-  [/\\div\b/g, "÷"], [/\\pm\b/g, "±"], [/\\mp\b/g, "∓"],
+-  [/\\sum\b/g, "∑"], [/\\prod\b/g, "∏"], [/\\int\b/g, "∫"],
+-  [/\\partial\b/g, "∂"], [/\\nabla\b/g, "∇"],
+-  [/\\in\b/g, "∈"], [/\\notin\b/g, "∉"], [/\\subset(eq)?\b/g, "⊆"],
+-  [/\\supset(eq)?\b/g, "⊇"], [/\\cup\b/g, "∪"], [/\\cap\b/g, "∩"],
+-  [/\\land\b/g, "∧"], [/\\lor\b/g, "∨"], [/\\neg\b/g, "¬"],
+-  [/\\le(q)?\b/g, "≤"], [/\\ge(q)?\b/g, "≥"], [/\\neq\b/g, "≠"],
+-  [/\\approx\b/g, "≈"], [/\\to\b/g, "→"], [/\\rightarrow\b/g, "→"],
+-  [/\\leftarrow\b/g, "←"], [/\\Rightarrow\b/g, "⇒"], [/\\infty\b/g, "∞"],
+-  [/\\sqrt\b/g, "√"], [/\\overline\b/g, ""], [/\\hat\{B\}/g, "B̂"],
+-  [/\\hat\{f\}/g, "f̂"], [/\\hat\b/g, "^"],
+-  // Delimiters
+-  [/\\left\(/g, "("], [/\\right\)/g, ")"],
+-  [/\\left\[/g, "["], [/\\right\]/g, "]"],
+-  [/\\left\\\{/g, "{"], [/\\right\\\}/g, "}"],
+-  [/\\\{/g, "{"], [/\\\}/g, "}"],
+-  [/\\mid\b/g, "|"],
+-  // Text commands
+-  [/\\text\{([^}]*)\}/g, "$1"],
+-  [/\\mathrm\{([^}]*)\}/g, "$1"],
+-  [/\\quad\b/g, "  "], [/\\,?\b/g, " "],
+-  // Cleanup
+-  [/\\/g, ""],
+-];
+-
+-// function renderMath(expr: string): string {
+-//   let out = expr;
+-//   for (const [re, rep] of MATH_MAP) out = out.replace(re, rep);
+-//   return out;
+-// }
+-
+ function renderInline(text: string, key: string): React.ReactNode[] {
+   const nodes: React.ReactNode[] = [];
+   // Order matters: $$...$$ before $...$, then bold/italic/code
+diff --git a/src/components/lab/ConceptCard.tsx b/src/components/lab/ConceptCard.tsx
+index b23cb90..68c5be9 100644
+--- a/src/components/lab/ConceptCard.tsx
++++ b/src/components/lab/ConceptCard.tsx
+@@ -8,7 +8,7 @@ export const ConceptCard: React.FC<{
+   intuition?: string;
+   parametersHint?: React.ReactNode;
+ }> = ({ formula, intuition, parametersHint }) => (
+-  <aside className="space-y-4 lg:sticky lg:top-24">
++  <aside className="space-y-4 lg:sticky lg:top-32">
+     {formula && (
+       <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-4">
+         <div className="flex items-center gap-2 text-brand-800 font-semibold text-sm mb-2">
+diff --git a/src/components/lab/ImageCanvas.tsx b/src/components/lab/ImageCanvas.tsx
+index 22c730b..766f08b 100644
+--- a/src/components/lab/ImageCanvas.tsx
++++ b/src/components/lab/ImageCanvas.tsx
+@@ -1,18 +1,27 @@
+ import React from "react";
+ 
+ type Props = {
+-  canvasRef: React.RefObject<HTMLCanvasElement>;
++  canvasRef: React.RefObject<HTMLCanvasElement | null>;
+   label: string;
+   className?: string;
+ };
+ 
+-export const ImageCanvas: React.FC<Props> = ({ canvasRef, label, className = "" }) => (
+-  <div className={`space-y-2 ${className}`}>
+-    <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
++/**
++ * One image panel in a lab. The frame has a fixed height (see `.stage-frame`
++ * in index.css) so side-by-side panels always line up, whatever size the
++ * image inside is. The canvas is scaled down to fit, never stretched.
++ */
++export const ImageCanvas: React.FC<Props> = ({
++  canvasRef,
++  label,
++  className = "",
++}) => (
++  <figure className={`min-w-0 space-y-2 ${className}`}>
++    <figcaption className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+       {label}
++    </figcaption>
++    <div className="stage-frame">
++      <canvas ref={canvasRef} className="rounded shadow-sm" />
+     </div>
+-    <div className="bg-slate-100 border border-slate-200 rounded-lg p-2 grid place-items-center min-h-[300px]">
+-      <canvas ref={canvasRef} className="max-w-full max-h-[520px] rounded" />
+-    </div>
+-  </div>
+-);
+\ No newline at end of file
++  </figure>
++);
+diff --git a/src/components/lab/LabSlot.tsx b/src/components/lab/LabSlot.tsx
+index 3c62d51..0ca660b 100644
+--- a/src/components/lab/LabSlot.tsx
++++ b/src/components/lab/LabSlot.tsx
+@@ -1,5 +1,5 @@
+ import React from "react";
+-import { labRegistry, type LabProps } from "../../experiments/registry";
++import { labRegistry } from "../../experiments/registry";
+ import { FlaskConical } from "lucide-react";
+ 
+ export const LabSlot: React.FC<{
+diff --git a/src/components/lab/ProcedureSteps.tsx b/src/components/lab/ProcedureSteps.tsx
+index a143133..658877e 100644
+--- a/src/components/lab/ProcedureSteps.tsx
++++ b/src/components/lab/ProcedureSteps.tsx
+@@ -7,7 +7,7 @@ export const ProcedureSteps: React.FC<{ steps: string[] }> = ({ steps }) => (
+     {steps.map((s, i) => (
+       <li
+         key={i}
+-        className="flex gap-3 items-start rounded-lg border border-slate-200 bg-white p-3"
++        className="flex gap-3 items-start rounded-lg border border-slate-200 bg-surface p-3"
+       >
+         <span className="shrink-0 w-6 h-6 rounded-full bg-brand-100 text-brand-700 grid place-items-center text-xs font-bold">
+           {i + 1}
+diff --git a/src/components/lab/SectionBlock.tsx b/src/components/lab/SectionBlock.tsx
+index 1a3543d..2f0e612 100644
+--- a/src/components/lab/SectionBlock.tsx
++++ b/src/components/lab/SectionBlock.tsx
+@@ -17,7 +17,7 @@ export const SectionBlock: React.FC<{
+   }[tone];
+ 
+   return (
+-    <section id={id} className="scroll-mt-24">
++    <section id={id} className="scroll-mt-32">
+       <div className="flex items-start gap-3 mb-4">
+         <div
+           className={`w-10 h-10 rounded-lg border grid place-items-center shrink-0 ${toneCls}`}
+diff --git a/src/components/layout/Footer.tsx b/src/components/layout/Footer.tsx
+index 446d465..0d4dbe6 100644
+--- a/src/components/layout/Footer.tsx
++++ b/src/components/layout/Footer.tsx
+@@ -1,10 +1,79 @@
+ import React from "react";
+-import { APP_NAME } from "../../lib/constants";
++import { Link } from "react-router-dom";
++import { FlaskConical } from "lucide-react";
++import {
++  APP_NAME,
++  APP_TAGLINE,
++  DEPARTMENT,
++  ISSUES_URL,
++  REPO_URL,
++} from "../../lib/constants";
++import { modules } from "../../data/modules";
++import { GithubIcon } from "../common/GithubIcon";
++
++const linkCls =
++  "text-slate-600 transition-colors hover:text-brand-700";
+ 
+ export const Footer: React.FC = () => (
+-  <footer className="border-t border-slate-200 mt-16">
+-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-sm text-slate-500 flex justify-center text-center">
+-      <p>© {new Date().getFullYear()} {APP_NAME}. Department of Computer Science & Engineering, ADCET</p>
++  <footer className="mt-20 border-t border-slate-200 bg-surface">
++    <div className="page-container py-12">
++      <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
++        {/* Brand */}
++        <div className="lg:col-span-4">
++          <Link to="/" className="inline-flex items-center gap-2.5">
++            <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-[#154de1] text-white">
++              <FlaskConical size={20} />
++            </span>
++            <span className="text-lg font-bold tracking-tight text-slate-900">
++              {APP_NAME}
++            </span>
++          </Link>
++          <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">
++            {APP_TAGLINE}. Learn by manipulating real pixels — right in your
++            browser, with nothing to install.
++          </p>
++        </div>
++
++        {/* Modules */}
++        <nav aria-label="Modules" className="lg:col-span-5">
++          <h3 className="text-sm font-semibold text-slate-900">Modules</h3>
++          <ul className="mt-4 grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2">
++            {modules.map((m) => (
++              <li key={m.id}>
++                <Link to={`/modules/${m.id}`} className={linkCls}>
++                  {m.title}
++                </Link>
++              </li>
++            ))}
++          </ul>
++        </nav>
++
++        {/* Project */}
++        <nav aria-label="Project" className="lg:col-span-3">
++          <h3 className="text-sm font-semibold text-slate-900">Project</h3>
++          <ul className="mt-4 space-y-2.5 text-sm">
++            <li><Link to="/about" className={linkCls}>About</Link></li>
++            <li><Link to="/modules" className={linkCls}>All experiments</Link></li>
++            <li>
++              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={`${linkCls} inline-flex items-center gap-1.5`}>
++                <GithubIcon size={14} /> Source on GitHub
++              </a>
++            </li>
++            <li>
++              <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className={linkCls}>
++                Report an issue
++              </a>
++            </li>
++          </ul>
++        </nav>
++      </div>
++
++      <div className="mt-10 flex flex-col gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
++        <p>
++          © {new Date().getFullYear()} {APP_NAME}. {DEPARTMENT}
++        </p>
++        <p>All processing runs locally in your browser.</p>
++      </div>
+     </div>
+   </footer>
+-);
+\ No newline at end of file
++);
+diff --git a/src/components/layout/Layout.tsx b/src/components/layout/Layout.tsx
+index 64f322e..40ac629 100644
+--- a/src/components/layout/Layout.tsx
++++ b/src/components/layout/Layout.tsx
+@@ -1,14 +1,30 @@
+-import React from "react";
+-import { Outlet } from "react-router-dom";
++import React, { useEffect } from "react";
++import { Outlet, useLocation } from "react-router-dom";
+ import { Navbar } from "./Navbar";
+ import { Footer } from "./Footer";
+ 
++/** Scroll to top on route change (but let #anchors scroll themselves). */
++const ScrollToTop: React.FC = () => {
++  const { pathname, hash } = useLocation();
++  useEffect(() => {
++    if (!hash) window.scrollTo({ top: 0, left: 0 });
++  }, [pathname, hash]);
++  return null;
++};
++
+ export const Layout: React.FC = () => (
+-  <div className="min-h-screen flex flex-col">
++  <div className="flex min-h-screen flex-col">
++    <a
++      href="#main"
++      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-lg"
++    >
++      Skip to content
++    </a>
++    <ScrollToTop />
+     <Navbar />
+-    <main className="flex-1">
++    <main id="main" className="flex-1">
+       <Outlet />
+     </main>
+     <Footer />
+   </div>
+-);
+\ No newline at end of file
++);
+diff --git a/src/components/layout/Navbar.tsx b/src/components/layout/Navbar.tsx
+index 240f35e..44b0437 100644
+--- a/src/components/layout/Navbar.tsx
++++ b/src/components/layout/Navbar.tsx
+@@ -1,27 +1,61 @@
+ import React from "react";
+-import { Link, NavLink } from "react-router-dom";
++import { Link, NavLink, useLocation } from "react-router-dom";
+ import { FlaskConical } from "lucide-react";
+-import { APP_NAME } from "../../lib/constants";
++import { GithubIcon } from "../common/GithubIcon";
++import { APP_NAME, REPO_URL } from "../../lib/constants";
++import { ThemeToggle } from "./ThemeToggle";
+ 
+-const linkCls = ({ isActive }: { isActive: boolean }) =>
+-  `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+-    isActive ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:text-slate-900"
+-  }`;
++const base =
++  "px-2.5 sm:px-3 py-2 rounded-md text-sm font-medium transition-colors";
++const on = "bg-brand-50 text-brand-700";
++const off = "text-slate-600 hover:text-slate-900 hover:bg-slate-100";
+ 
+-export const Navbar: React.FC = () => (
+-  <header className="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-slate-200">
+-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+-      <Link to="/" className="flex items-center gap-2">
+-        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 grid place-items-center text-white">
+-          <FlaskConical size={20} />
++export const Navbar: React.FC = () => {
++  const { pathname } = useLocation();
++  // "Modules" stays highlighted on module and experiment pages too.
++  const modulesActive =
++    pathname.startsWith("/modules") || pathname.startsWith("/experiments");
++
++  return (
++    <header className="sticky top-0 z-40 border-b border-slate-200 bg-surface/80 backdrop-blur">
++      <div className="page-container flex h-16 items-center justify-between gap-3">
++        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${APP_NAME} home`}>
++          <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-[#154de1] text-white shadow-sm">
++            <FlaskConical size={20} />
++          </span>
++          <span className="hidden text-lg font-bold tracking-tight text-slate-900 min-[400px]:inline">
++            {APP_NAME}
++          </span>
++        </Link>
++
++        <div className="flex items-center gap-1 sm:gap-2">
++          <nav className="flex items-center gap-0.5 sm:gap-1" aria-label="Main">
++            <NavLink to="/" end className={({ isActive }) => `${base} ${isActive ? on : off}`}>
++              Home
++            </NavLink>
++            <Link to="/modules" className={`${base} ${modulesActive ? on : off}`} aria-current={modulesActive ? "page" : undefined}>
++              Modules
++            </Link>
++            <NavLink to="/about" className={({ isActive }) => `${base} ${isActive ? on : off}`}>
++              About
++            </NavLink>
++          </nav>
++
++          <span className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" aria-hidden />
++
++          <a
++            href={REPO_URL}
++            target="_blank"
++            rel="noopener noreferrer"
++            aria-label="Pixel-Lab on GitHub"
++            title="View on GitHub"
++            className="hidden h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-surface text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:grid"
++          >
++            <GithubIcon size={17} />
++          </a>
++          <ThemeToggle />
+         </div>
+-        <span className="font-bold text-lg text-slate-900">{APP_NAME}</span>
+-      </Link>
+-      <nav className="flex items-center gap-1">
+-        <NavLink to="/" className={linkCls} end>Home</NavLink>
+-        <NavLink to="/modules" className={linkCls}>Modules</NavLink>
+-        <NavLink to="/about" className={linkCls}>About</NavLink>
+-      </nav>
+-    </div>
+-  </header>
+-);
+\ No newline at end of file
++      </div>
++    </header>
++  );
++};
+diff --git a/src/components/layout/ThemeToggle.tsx b/src/components/layout/ThemeToggle.tsx
+new file mode 100644
+index 0000000..68d8bf8
+--- /dev/null
++++ b/src/components/layout/ThemeToggle.tsx
+@@ -0,0 +1,23 @@
++import React from "react";
++import { Moon, Sun } from "lucide-react";
++import { useTheme } from "../../hooks/useTheme";
++
++export const ThemeToggle: React.FC<{ className?: string }> = ({
++  className = "",
++}) => {
++  const { theme, toggle } = useTheme();
++  const isDark = theme === "dark";
++  return (
++    <button
++      type="button"
++      onClick={toggle}
++      role="switch"
++      aria-checked={isDark}
++      aria-label="Dark mode"
++      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
++      className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 bg-surface text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 ${className}`}
++    >
++      {isDark ? <Sun size={17} /> : <Moon size={17} />}
++    </button>
++  );
++};
+diff --git a/src/content/experiments/e-setup.json b/src/content/experiments/e-setup.json
+index 51ad05d..7aae449 100644
+--- a/src/content/experiments/e-setup.json
++++ b/src/content/experiments/e-setup.json
+@@ -5,7 +5,7 @@
+   "aim": "Install Python, OpenCV, NumPy, Matplotlib, and verify basic image reading, matrix structure, and display methods.",
+   "difficulty": "Beginner",
+   "estimatedTime": "25 min",
+-  "sampleImage": "/samples/lenna.png",
++  "sampleImage": "/samples/lena.png",
+ 
+   "coreConcept": "Digital image processing requires a Python computer vision stack (**OpenCV**, **NumPy**, **Matplotlib**). An image is stored in memory as an $M \\times N$ matrix of pixel intensity values.",
+ 
+diff --git a/src/experiments/HistLab.tsx b/src/experiments/HistLab.tsx
+index ec6f166..5ad5035 100644
+--- a/src/experiments/HistLab.tsx
++++ b/src/experiments/HistLab.tsx
+@@ -3,7 +3,7 @@ import { Card } from "../components/common/Card";
+ import { ImageCanvas } from "../components/lab/ImageCanvas";
+ import { ImageUploader } from "../components/lab/ImageUploader";
+ import { LabSlider } from "../components/lab/LabSlider";
+-import { LabShell } from "./LabShell";
++import { LabShell, StageGrid } from "./LabShell";
+ import { useImageProcessor } from "../hooks/useImageProcessor";
+ import {
+   clahe,
+@@ -42,7 +42,7 @@ export const HistLab: React.FC<LabProps> = ({ sampleImage }) => {
+ 
+     if (origHistRef.current && workHistRef.current) {
+       drawHistogram(orig, origHistRef.current, "#94a3b8");
+-      drawHistogram(work, workHistRef.current, "#1c62f5");
++      drawHistogram(work, workHistRef.current, "#3382ff");
+     }
+   }, [mode, clipLimit, tiles, sourceLoaded, originalRef, workingRef]);
+ 
+@@ -108,12 +108,12 @@ export const HistLab: React.FC<LabProps> = ({ sampleImage }) => {
+       }
+     >
+       <Card className="space-y-4">
+-        <div className="grid sm:grid-cols-2 gap-4">
++        <StageGrid>
+           <ImageCanvas canvasRef={originalRef} label="Original" />
+           <ImageCanvas canvasRef={workingRef} label="Equalized" />
+-        </div>
+-        <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+-          <div>
++        </StageGrid>
++        <StageGrid className="pt-4 border-t border-slate-200">
++          <div className="min-w-0">
+             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+               Original histogram
+             </div>
+@@ -121,10 +121,10 @@ export const HistLab: React.FC<LabProps> = ({ sampleImage }) => {
+               ref={origHistRef}
+               width={340}
+               height={120}
+-              className="w-full rounded-lg border border-slate-200"
++              className="w-full rounded-lg border border-slate-200 bg-surface"
+             />
+           </div>
+-          <div>
++          <div className="min-w-0">
+             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+               Equalized histogram
+             </div>
+@@ -132,10 +132,10 @@ export const HistLab: React.FC<LabProps> = ({ sampleImage }) => {
+               ref={workHistRef}
+               width={340}
+               height={120}
+-              className="w-full rounded-lg border border-slate-200"
++              className="w-full rounded-lg border border-slate-200 bg-surface"
+             />
+           </div>
+-        </div>
++        </StageGrid>
+       </Card>
+     </LabShell>
+   );
+diff --git a/src/experiments/LabShell.tsx b/src/experiments/LabShell.tsx
+index a1d8f17..d00411b 100644
+--- a/src/experiments/LabShell.tsx
++++ b/src/experiments/LabShell.tsx
+@@ -1,16 +1,45 @@
+ import React from "react";
+ 
+ /**
+- * Wraps a per-experiment custom lab in a consistent card:
+- * gives you a title, optional controls slot on the right, canvas area on the left.
++ * Shared layout for every experiment's live lab.
++ *
++ *   ┌───────────────────────────────┬────────────┐
++ *   │ stages (canvases / plots)     │ controls   │
++ *   └───────────────────────────────┴────────────┘
++ *
++ * - Controls get a fixed-width column on large screens so the workspace
++ *   starts at the same x-position in every experiment.
++ * - `minmax(0, 1fr)` stops wide canvases from pushing the grid wider.
++ * - On small screens the stages come first, controls underneath.
+  */
+ export const LabShell: React.FC<{
+   title: string;
+   controls: React.ReactNode;
+-  children: React.ReactNode; // image canvas(es)
++  children: React.ReactNode; // stage panels
+ }> = ({ title, controls, children }) => (
+-  <div className="grid lg:grid-cols-3 gap-6">
+-    <div className="lg:col-span-2 space-y-4">{children}</div>
+-    <div className="space-y-4">{controls}</div>
++  <div
++    role="group"
++    aria-label={title}
++    className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] items-start"
++  >
++    <div className="min-w-0 space-y-4">{children}</div>
++    <div className="min-w-0 space-y-4">{controls}</div>
+   </div>
+-);
+\ No newline at end of file
++);
++
++/**
++ * Grid of stage panels. Use for experiments whose pipeline has more than
++ * the usual Original → Processed pair (e.g. histogram plots, 3 stages).
++ */
++export const StageGrid: React.FC<{
++  columns?: 1 | 2 | 3;
++  className?: string;
++  children: React.ReactNode;
++}> = ({ columns = 2, className = "", children }) => {
++  const cols = {
++    1: "grid-cols-1",
++    2: "grid-cols-1 sm:grid-cols-2",
++    3: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3",
++  }[columns];
++  return <div className={`grid gap-4 ${cols} ${className}`}>{children}</div>;
++};
+diff --git a/src/experiments/PixRelLab.tsx b/src/experiments/PixRelLab.tsx
+index 9bed9ed..3dc17c3 100644
+--- a/src/experiments/PixRelLab.tsx
++++ b/src/experiments/PixRelLab.tsx
+@@ -1,7 +1,8 @@
+ import React, { useEffect, useRef, useState } from "react";
+ import { Card } from "../components/common/Card";
+ import { ImageUploader } from "../components/lab/ImageUploader";
+-import { LabShell } from "./LabShell";
++import { ImageCanvas } from "../components/lab/ImageCanvas";
++import { LabShell, StageGrid } from "./LabShell";
+ import { useImageProcessor } from "../hooks/useImageProcessor";
+ import {
+   distanceTransform,
+@@ -31,14 +32,14 @@ export const PixRelLab: React.FC<LabProps> = ({ sampleImage }) => {
+   useEffect(() => {
+     const orig = originalRef.current;
+     const work = workingRef.current;
+-    if (!orig || !work) return;
++    if (!work) return;
+ 
+     if (useGrid && gridRef.current) {
+       // Copy grid to working, threshold to binary, distance-transform
+       drawToCanvas(gridRef.current, work);
+       toBinary(work, 127);
+       distanceTransform(work, metric);
+-    } else if (sourceLoaded) {
++    } else if (orig && sourceLoaded) {
+       drawToCanvas(orig, work);
+       toBinary(work, 127);
+       distanceTransform(work, metric);
+@@ -113,24 +114,14 @@ export const PixRelLab: React.FC<LabProps> = ({ sampleImage }) => {
+       }
+     >
+       <Card className="space-y-4">
+-        <div className="grid sm:grid-cols-2 gap-4">
+-          <div className="space-y-2">
+-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+-              Binary source
+-            </div>
+-            <div className="bg-slate-100 border border-slate-200 rounded-lg p-2 grid place-items-center min-h-[300px]">
+-              <canvas ref={gridRef} className="max-w-full max-h-[300px] rounded" />
+-            </div>
+-          </div>
+-          <div className="space-y-2">
+-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+-              Distance transform ({metric})
+-            </div>
+-            <div className="bg-slate-100 border border-slate-200 rounded-lg p-2 grid place-items-center min-h-[300px]">
+-              <canvas ref={workingRef} className="max-w-full max-h-[300px] rounded" />
+-            </div>
+-          </div>
+-        </div>
++        <StageGrid>
++          <ImageCanvas
++            key={useGrid ? "grid" : "image"}
++            canvasRef={useGrid ? gridRef : originalRef}
++            label={useGrid ? "Binary source" : "Source image"}
++          />
++          <ImageCanvas canvasRef={workingRef} label={`Distance transform (${metric})`} />
++        </StageGrid>
+         <p className="text-xs text-slate-500">
+           Bright regions = farther from the source pixel. Each metric produces a
+           distinct equidistant contour.
+diff --git a/src/hooks/useTheme.ts b/src/hooks/useTheme.ts
+new file mode 100644
+index 0000000..283a8e2
+--- /dev/null
++++ b/src/hooks/useTheme.ts
+@@ -0,0 +1,51 @@
++import { useCallback, useSyncExternalStore } from "react";
++
++export type Theme = "light" | "dark";
++
++const STORAGE_KEY = "pixel-lab-theme";
++const listeners = new Set<() => void>();
++
++const read = (): Theme =>
++  typeof document !== "undefined" &&
++  document.documentElement.classList.contains("dark")
++    ? "dark"
++    : "light";
++
++function apply(theme: Theme, persist: boolean) {
++  document.documentElement.classList.toggle("dark", theme === "dark");
++  if (persist) {
++    try {
++      localStorage.setItem(STORAGE_KEY, theme);
++    } catch {
++      /* storage unavailable (private mode) — theme still applies for the session */
++    }
++  }
++  listeners.forEach((l) => l());
++}
++
++function subscribe(cb: () => void) {
++  listeners.add(cb);
++
++  // Follow the OS setting until the user picks a theme explicitly.
++  const mq = window.matchMedia("(prefers-color-scheme: dark)");
++  const onSystem = (e: MediaQueryListEvent) => {
++    let stored: string | null = null;
++    try { stored = localStorage.getItem(STORAGE_KEY); } catch { /* ignore */ }
++    if (stored !== "light" && stored !== "dark") {
++      apply(e.matches ? "dark" : "light", false);
++    }
++  };
++  mq.addEventListener("change", onSystem);
++
++  return () => {
++    listeners.delete(cb);
++    mq.removeEventListener("change", onSystem);
++  };
++}
++
++export function useTheme() {
++  const theme = useSyncExternalStore<Theme>(subscribe, read, () => "light");
++  const setTheme = useCallback((t: Theme) => apply(t, true), []);
++  const toggle = useCallback(() => apply(read() === "dark" ? "light" : "dark", true), []);
++  return { theme, setTheme, toggle };
++}
+diff --git a/src/index.css b/src/index.css
+index 1586b5c..bba33d3 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1,7 +1,10 @@
+ @import "tailwindcss";
+ 
++/* Class-based dark mode: <html class="dark"> */
++@custom-variant dark (&:where(.dark, .dark *));
++
+ /* ==================================================================
+- * Design tokens
++ * Design tokens (light theme = default)
+  * ================================================================== */
+ @theme {
+   --color-brand-50:  #eef6ff;
+@@ -15,10 +18,101 @@
+   --color-brand-800: #183fb6;
+   --color-brand-900: #1a398f;
+ 
++  /* Semantic surfaces */
++  --color-page:    #f8fafc;
++  --color-surface: #ffffff;
++
++  /* Solid brand fill for buttons / logo. Stays the same in both themes so
++     white text on top keeps its contrast. */
++  --color-brand-solid:       #1c62f5;
++  --color-brand-solid-hover: #154de1;
++
++  /* Code block is dark in both themes */
++  --color-code:      #0f172a;
++  --color-code-bar:  #1e293b;
++  --color-code-line: #1e293b;
++
+   --font-sans: "Inter", system-ui, sans-serif;
+   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+ }
+ 
++/* ==================================================================
++ * Dark theme
++ *
++ * The app was written against the Tailwind slate / brand / accent scales,
++ * so instead of touching every class we re-map those scales here:
++ *   - slate is inverted (50 = page background … 900 = primary text)
++ *   - tinted "50/100/200" pastels become translucent tints on the dark page
++ *   - tinted "700/800" label colors become light variants
++ *   - 500 shades (solid fills, dots, gradients) are left untouched
++ * ================================================================== */
++.dark {
++  color-scheme: dark;
++
++  --color-page:    #0b1120;
++  --color-surface: #121a2e;
++
++  --color-slate-50:  #0b1120;
++  --color-slate-100: #182238;
++  --color-slate-200: #243049;
++  --color-slate-300: #334155;
++  --color-slate-400: #64748b;
++  --color-slate-500: #94a3b8;
++  --color-slate-600: #aab7ca;
++  --color-slate-700: #cbd5e1;
++  --color-slate-800: #e2e8f0;
++  --color-slate-900: #f1f5f9;
++
++  --color-code:      #0a0f1d;
++  --color-code-bar:  #151e33;
++  --color-code-line: #243049;
++
++  /* brand */
++  --color-brand-50:  color-mix(in oklab, #3382ff 13%, #0b1120);
++  --color-brand-100: color-mix(in oklab, #3382ff 22%, #0b1120);
++  --color-brand-200: color-mix(in oklab, #3382ff 32%, #0b1120);
++  --color-brand-300: color-mix(in oklab, #3382ff 48%, #0b1120);
++  --color-brand-600: #59a5ff;
++  --color-brand-700: #8ec6ff;
++  --color-brand-800: #bcdcff;
++  --color-brand-900: #d9ebff;
++
++  /* emerald */
++  --color-emerald-50:  color-mix(in oklab, #10b981 13%, #0b1120);
++  --color-emerald-100: color-mix(in oklab, #10b981 22%, #0b1120);
++  --color-emerald-200: color-mix(in oklab, #10b981 32%, #0b1120);
++  --color-emerald-600: #34d399;
++  --color-emerald-700: #6ee7b7;
++  --color-emerald-800: #a7f3d0;
++
++  /* amber */
++  --color-amber-50:  color-mix(in oklab, #f59e0b 13%, #0b1120);
++  --color-amber-100: color-mix(in oklab, #f59e0b 22%, #0b1120);
++  --color-amber-200: color-mix(in oklab, #f59e0b 32%, #0b1120);
++  --color-amber-700: #fcd34d;
++  --color-amber-800: #fde68a;
++
++  /* violet */
++  --color-violet-50:  color-mix(in oklab, #8b5cf6 14%, #0b1120);
++  --color-violet-100: color-mix(in oklab, #8b5cf6 24%, #0b1120);
++  --color-violet-200: color-mix(in oklab, #8b5cf6 34%, #0b1120);
++  --color-violet-600: #a78bfa;
++  --color-violet-700: #c4b5fd;
++
++  /* rose */
++  --color-rose-50:  color-mix(in oklab, #f43f5e 13%, #0b1120);
++  --color-rose-100: color-mix(in oklab, #f43f5e 22%, #0b1120);
++  --color-rose-200: color-mix(in oklab, #f43f5e 32%, #0b1120);
++  --color-rose-600: #fb7185;
++  --color-rose-700: #fda4af;
++
++  /* sky */
++  --color-sky-50:  color-mix(in oklab, #0ea5e9 13%, #0b1120);
++  --color-sky-100: color-mix(in oklab, #0ea5e9 22%, #0b1120);
++  --color-sky-200: color-mix(in oklab, #0ea5e9 32%, #0b1120);
++  --color-sky-700: #7dd3fc;
++}
++
+ /* ==================================================================
+  * Base
+  * ================================================================== */
+@@ -26,21 +120,32 @@
+   html { scroll-behavior: smooth; }
+ 
+   body {
+-    background-color: var(--color-slate-50);
++    background-color: var(--color-page);
+     color: var(--color-slate-800);
+     font-family: var(--font-sans);
+     -webkit-font-smoothing: antialiased;
+     -moz-osx-font-smoothing: grayscale;
++    transition: background-color 200ms ease, color 200ms ease;
+   }
+ 
+   :focus-visible {
+     outline: none;
+     box-shadow:
+       0 0 0 2px var(--color-brand-500),
+-      0 0 0 4px var(--color-slate-50);
++      0 0 0 4px var(--color-page);
+     border-radius: 0.375rem;
+   }
+ 
++  input[type="url"],
++  input[type="text"],
++  input[type="number"],
++  select {
++    background-color: var(--color-surface);
++    color: var(--color-slate-800);
++  }
++
++  ::selection { background-color: color-mix(in oklab, var(--color-brand-500) 30%, transparent); }
++
+   ::-webkit-scrollbar { height: 8px; width: 8px; }
+   ::-webkit-scrollbar-thumb {
+     background-color: var(--color-slate-300);
+@@ -52,47 +157,50 @@
+ }
+ 
+ /* ==================================================================
+- * Reusable components — no @apply of custom classes
++ * Reusable components
+  * ================================================================== */
+ @layer components {
++  /* One horizontal container used by every page, navbar and footer so
++     content edges line up everywhere. */
++  .page-container {
++    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
++  }
++
+   .card {
+-    @apply bg-white rounded-xl border border-slate-200 shadow-sm;
+-    transition: box-shadow 150ms ease;
++    @apply bg-surface rounded-xl border border-slate-200 shadow-sm;
++    transition: box-shadow 150ms ease, border-color 150ms ease;
+   }
+   .card:hover {
+     @apply shadow-md;
+   }
+ 
+-  /* ----- button base ----- */
+   .btn {
+-    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium;
++    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium;
+     transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+   }
+   .btn:disabled {
+     @apply opacity-50 cursor-not-allowed;
+   }
+ 
+-  /* ----- primary variant (self-contained) ----- */
+   .btn-primary {
+-    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium;
+-    @apply bg-brand-600 text-white;
++    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-white;
++    background-color: var(--color-brand-solid);
+     transition: background-color 120ms ease;
+   }
+   .btn-primary:hover:not(:disabled) {
+-    @apply bg-brand-700;
++    background-color: var(--color-brand-solid-hover);
+   }
+   .btn-primary:disabled {
+     @apply opacity-50 cursor-not-allowed;
+   }
+ 
+-  /* ----- secondary variant (self-contained) ----- */
+   .btn-secondary {
+-    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium;
+-    @apply bg-white border border-slate-300 text-slate-700;
+-    transition: background-color 120ms ease;
++    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium;
++    @apply bg-surface border border-slate-300 text-slate-700;
++    transition: background-color 120ms ease, border-color 120ms ease;
+   }
+   .btn-secondary:hover:not(:disabled) {
+-    @apply bg-slate-50;
++    @apply bg-slate-50 border-slate-400;
+   }
+   .btn-secondary:disabled {
+     @apply opacity-50 cursor-not-allowed;
+@@ -101,6 +209,40 @@
+   .section-title {
+     @apply text-2xl font-bold text-slate-900 tracking-tight;
+   }
++
++  /* Small pill above headings */
++  .eyebrow {
++    @apply inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase
++           text-brand-700 bg-brand-100 px-3 py-1 rounded-full;
++  }
++
++  /* Section heading block used on Home / About: centered, constrained */
++  .section-head {
++    @apply mx-auto max-w-2xl text-center;
++  }
++
++  /* Image stage: a fixed-size frame so every panel in a lab is the same
++     size regardless of the image it holds. */
++  .stage-frame {
++    @apply relative flex items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100;
++    height: 18rem;
++    background-image:
++      linear-gradient(45deg, var(--color-slate-200) 25%, transparent 25%),
++      linear-gradient(-45deg, var(--color-slate-200) 25%, transparent 25%),
++      linear-gradient(45deg, transparent 75%, var(--color-slate-200) 75%),
++      linear-gradient(-45deg, transparent 75%, var(--color-slate-200) 75%);
++    background-size: 16px 16px;
++    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
++  }
++  @media (min-width: 640px)  { .stage-frame { height: 20rem; } }
++  @media (min-width: 1280px) { .stage-frame { height: 22rem; } }
++  .stage-frame canvas {
++    max-width: 100%;
++    max-height: 100%;
++    width: auto;
++    height: auto;
++    object-fit: contain;
++  }
+ }
+ 
+ /* ==================================================================
+@@ -139,8 +281,6 @@
+   100% { transform: scale(1.6); opacity: 0.0; }
+ }
+ 
+-/* -------- Utility classes (literal, no dynamic construction) -------- */
+-
+ .animate-float-slow { animation: float-slow 6s ease-in-out infinite; }
+ .animate-float-med  { animation: float-med 4.5s ease-in-out infinite; }
+ .animate-fade-up    { animation: fade-up 0.7s ease-out both; }
+@@ -185,4 +325,4 @@
+     animation-iteration-count: 1 !important;
+     transition-duration: 0.001ms !important;
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/lib/constants.ts b/src/lib/constants.ts
+index 093d5b1..98ddafd 100644
+--- a/src/lib/constants.ts
++++ b/src/lib/constants.ts
+@@ -3,4 +3,19 @@ export const APP_TAGLINE = "Virtual Lab for Digital Image Processing";
+ export const APP_DESCRIPTION =
+   "Interactive, browser-based experiments in Digital Image Processing with live parameters, Python reference code, and curated research resources.";
+ 
+-export const DEFAULT_SAMPLE = "/samples/cameraman.png";
+\ No newline at end of file
++export const DEFAULT_SAMPLE = "/samples/cameraman.png";
++export const REPO_URL = "https://github.com/siddhantkore/Pixel-Lab";
++export const ISSUES_URL = `${REPO_URL}/issues`;
++export const DEPARTMENT = "Department of Computer Science & Engineering, ADCET";
++
++/**
++ * Sample images that actually exist in /public/samples. Experiments that
++ * reference any other file (circuit, pollen, spine …) fall back to
++ * DEFAULT_SAMPLE instead of showing blank canvases. Add a file to
++ * public/samples and list it here to enable it.
++ */
++export const AVAILABLE_SAMPLES = [
++  "/samples/cameraman.png",
++  "/samples/coins.png",
++  "/samples/lena.png",
++];
+diff --git a/src/lib/experiments.ts b/src/lib/experiments.ts
+index ecfb955..a430941 100644
+--- a/src/lib/experiments.ts
++++ b/src/lib/experiments.ts
+@@ -5,8 +5,20 @@ const modules = import.meta.glob<Experiment>(
+   { eager: true, import: "default" }
+ );
+ 
+-export const experiments: Experiment[] = Object.values(modules).sort((a, b) =>
+-  a.id.localeCompare(b.id)
++/** Syllabus order. Anything not listed here is appended alphabetically. */
++const ORDER = [
++  "e-setup", "e-io-geo", "e-pix-chan", "e-arith-bit", "e-sq",
++  "e-point-proc", "e-hist", "e-spat-filt",
++  "e-pix-rel", "e-sharp-edge", "e-morph",
++  "e-noise-rest", "e-color-proc", "e-seg-tech",
++];
++const rank = (id: string) => {
++  const i = ORDER.indexOf(id);
++  return i === -1 ? ORDER.length : i;
++};
++
++export const experiments: Experiment[] = Object.values(modules).sort(
++  (a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id)
+ );
+ 
+ export const getExperiment = (id: string) =>
+diff --git a/src/lib/imageOps.ts b/src/lib/imageOps.ts
+index 9079bf9..cf450d0 100644
+--- a/src/lib/imageOps.ts
++++ b/src/lib/imageOps.ts
+@@ -635,10 +635,10 @@ export function drawHistogram(
+   const w = target.width;
+   const h = target.height;
+   const ctx = target.getContext("2d")!;
+-  ctx.fillStyle = "#f8fafc";
+-  ctx.fillRect(0, 0, w, h);
++  // Transparent background + translucent grid so the plot works on both themes
++  ctx.clearRect(0, 0, w, h);
+ 
+-  ctx.strokeStyle = "#e2e8f0";
++  ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+   ctx.lineWidth = 1;
+   for (let i = 1; i < 4; i++) {
+     const y = (h / 4) * i;
+diff --git a/src/pages/About.tsx b/src/pages/About.tsx
+index a95da0f..966de4f 100644
+--- a/src/pages/About.tsx
++++ b/src/pages/About.tsx
+@@ -12,217 +12,205 @@ import {
+   Sparkles,
+   Users,
+   ArrowRight,
+-  Mail,
+-  Github,
++  Bug,
++  HelpCircle,
++  Plus,
+ } from "lucide-react";
++import { GithubIcon } from "../components/common/GithubIcon";
+ import { Card } from "../components/common/Card";
+-import { APP_NAME, APP_DESCRIPTION } from "../lib/constants";
++import { APP_DESCRIPTION, ISSUES_URL, REPO_URL } from "../lib/constants";
+ import { modules } from "../data/modules";
+ import { experiments } from "../lib/experiments";
+ 
++const DELAY = [
++  "delay-100", "delay-200", "delay-300", "delay-400", "delay-500", "delay-600", "delay-700",
++] as const;
++
++const STATS = [
++  { n: modules.length, l: "Curated modules", icon: FlaskConical, tone: "text-brand-600 bg-brand-50" },
++  { n: experiments.length, l: "Interactive experiments", icon: BookOpen, tone: "text-violet-600 bg-violet-50" },
++  { n: "100%", l: "Browser · no install", icon: Cpu, tone: "text-emerald-600 bg-emerald-50" },
++];
++
++const PARTS = [
++  { icon: BookOpen,     t: "Theory & concept", d: "What it is, why it matters, and the formula laid out next to the intuition." },
++  { icon: Layers,       t: "Procedure",        d: "Numbered steps that map directly onto the live lab." },
++  { icon: FlaskConical, t: "Interactive lab",  d: "Live sliders and before/after canvases — the heart of the site." },
++  { icon: Code2,        t: "Python code",      d: "Copy-paste reference using OpenCV and NumPy." },
++  { icon: HelpCircle,   t: "Think about it",   d: "Reflection questions to consolidate the idea." },
++  { icon: Library,      t: "Applications & reading", d: "Where the technique is used, plus papers, slides and docs." },
++];
++
++const AUDIENCE = [
++  { icon: GraduationCap, t: "Students",      d: "Undergrad or postgrad — a lab companion for your DIP course." },
++  { icon: Users,         t: "Instructors",   d: "Ready-made interactive demos for lectures and assignments." },
++  { icon: Rocket,        t: "Self-learners", d: "Anyone curious about how image processing actually works." },
++];
++
++const TECH = ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Canvas 2D", "jsPDF"];
++
++const FAQ = [
++  { q: "Do I need to install anything?", a: "No. Everything runs in your browser. Just open a module and start experimenting." },
++  { q: "Does my image leave my device?", a: "No. All processing happens locally on your machine — nothing is uploaded anywhere." },
++  { q: "Can I download the lab report?", a: "Yes. Every experiment has a download button that generates a printable PDF with theory, code and resources." },
++  { q: "Is the source code available?", a: "Yes — the project is open on GitHub, and each experiment also ships copy-paste Python (OpenCV / NumPy) so you can reproduce the result locally on any image." },
++  { q: "Can I use this in a course?", a: "Yes. It is designed as a companion to any standard Digital Image Processing syllabus (Gonzalez & Woods, Jain, etc.)." },
++];
++
+ export const About: React.FC = () => (
+-  <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
++  <div className="pb-4">
+     {/* ---------- Hero ---------- */}
+-    <section className="text-center animate-fade-up">
+-      <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase text-brand-700 bg-brand-100 px-3 py-1 rounded-full">
+-        <Sparkles size={14} /> About Pixel-Lab
+-      </span>
+-      <h1 className="mt-5 text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+-        A virtual lab for the way you actually learn.
+-      </h1>
+-      <p className="mt-4 max-w-2xl mx-auto text-slate-600">
+-        {APP_DESCRIPTION}
+-      </p>
+-    </section>
+-
+-    {/* ---------- Mission ---------- */}
+-    <section className="grid md:grid-cols-2 gap-6">
+-      <Card className="space-y-3 animate-fade-up">
+-        <div className="w-11 h-11 rounded-lg bg-brand-50 text-brand-700 grid place-items-center">
+-          <Rocket size={20} />
+-        </div>
+-        <h2 className="text-lg font-bold text-slate-900">Why we built this</h2>
+-        <p className="text-sm text-slate-700 leading-relaxed">
+-          Traditional DIP labs force you to install Python, OpenCV, and a
+-          notebook, then debug environment issues before you ever touch an
+-          image. We wanted the opposite: open a browser, choose an experiment,
+-          and start manipulating pixels in the first 30 seconds.
++    <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 to-page">
++      <div className="page-container py-16 text-center sm:py-20 animate-fade-up">
++        <span className="eyebrow">
++          <Sparkles size={14} /> About Pixel-Lab
++        </span>
++        <h1 className="mx-auto mt-5 max-w-3xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
++          A virtual lab for the way you actually learn.
++        </h1>
++        <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
++          {APP_DESCRIPTION}
+         </p>
+-      </Card>
+-
+-      <Card className="space-y-3 animate-fade-up delay-100">
+-        <div className="w-11 h-11 rounded-lg bg-emerald-50 text-emerald-700 grid place-items-center">
+-          <GraduationCap size={20} />
+-        </div>
+-        <h2 className="text-lg font-bold text-slate-900">What you'll learn</h2>
+-        <ul className="text-sm text-slate-700 space-y-1 list-disc list-inside">
+-          <li>Theory, formula, and intuition for each technique</li>
+-          <li>How parameters actually change the output — live</li>
+-          <li>Reference Python code that reproduces the lab locally</li>
+-          <li>Real-world applications and further reading</li>
+-        </ul>
+-      </Card>
++      </div>
+     </section>
+ 
+-    {/* ---------- Numbers ---------- */}
+-    <section className="grid sm:grid-cols-3 gap-4">
+-      {[
+-        { n: modules.length, l: "Curated modules", icon: FlaskConical, tone: "text-brand-600 bg-brand-50" },
+-        { n: experiments.length, l: "Interactive experiments", icon: BookOpen, tone: "text-violet-600 bg-violet-50" },
+-        { n: "100%", l: "Browser · no install", icon: Cpu, tone: "text-emerald-600 bg-emerald-50" },
+-      ].map(({ n, l, icon: Icon, tone }, i) => (
+-        <Card key={l} className={`flex items-center gap-4 animate-fade-up delay-${(i + 1) * 100}`}>
+-          <div className={`w-11 h-11 rounded-lg grid place-items-center ${tone}`}>
+-            <Icon size={20} />
+-          </div>
+-          <div>
+-            <div className="text-2xl font-bold text-slate-900 tabular-nums">{n}</div>
+-            <div className="text-sm text-slate-600">{l}</div>
++    <div className="page-container space-y-20 pt-12 sm:pt-16">
++      {/* ---------- Mission ---------- */}
++      <section className="grid gap-6 md:grid-cols-2">
++        <Card className="h-full space-y-3 animate-fade-up">
++          <div className="grid h-11 w-11 place-items-center rounded-lg bg-brand-50 text-brand-700">
++            <Rocket size={20} />
+           </div>
++          <h2 className="text-lg font-bold text-slate-900">Why we built this</h2>
++          <p className="text-sm leading-relaxed text-slate-700">
++            Traditional DIP labs make you install Python, OpenCV and a notebook, then debug the
++            environment before you ever touch an image. We wanted the opposite: open a browser,
++            choose an experiment, and start manipulating pixels in the first 30 seconds.
++          </p>
+         </Card>
+-      ))}
+-    </section>
+ 
+-    {/* ---------- What's inside each experiment ---------- */}
+-    <section>
+-      <h2 className="text-2xl font-bold text-slate-900 text-center">
+-        Every experiment is a self-contained lesson
+-      </h2>
+-      <p className="text-slate-600 mt-2 text-center max-w-2xl mx-auto">
+-        Same six-part structure across the board — you always know where to look.
+-      </p>
++        <Card className="h-full space-y-3 animate-fade-up delay-100">
++          <div className="grid h-11 w-11 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
++            <GraduationCap size={20} />
++          </div>
++          <h2 className="text-lg font-bold text-slate-900">What you'll learn</h2>
++          <ul className="list-inside list-disc space-y-1.5 text-sm leading-relaxed text-slate-700">
++            <li>Theory, formula and intuition for each technique</li>
++            <li>How parameters actually change the output — live</li>
++            <li>Reference Python code that reproduces the lab locally</li>
++            <li>Real-world applications and further reading</li>
++          </ul>
++        </Card>
++      </section>
+ 
+-      <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+-        {[
+-          { icon: BookOpen, t: "Theory & Concept", d: "What it is, why it matters, and the formula, laid out side by side." },
+-          { icon: Layers,   t: "Procedure",         d: "Numbered steps that map to the live lab below." },
+-          { icon: FlaskConical, t: "Interactive Lab", d: "Live sliders and before/after canvases — the core of the site." },
+-          { icon: Code2,    t: "Python Code",       d: "Copy-paste reference using OpenCV / NumPy." },
+-          { icon: Users,    t: "Think About It",    d: "Reflection questions to consolidate the idea." },
+-          { icon: Library,  t: "Further Reading",   d: "Papers, Stanford slides, blogs, and docs." },
+-        ].map(({ icon: Icon, t, d }, i) => (
+-          <Card key={t} className={`space-y-2 animate-fade-up delay-${(i + 1) * 100}`}>
+-            <div className="w-10 h-10 rounded-lg bg-brand-50 text-brand-700 grid place-items-center">
+-              <Icon size={18} />
++      {/* ---------- Numbers ---------- */}
++      <section className="grid gap-4 sm:grid-cols-3">
++        {STATS.map(({ n, l, icon: Icon, tone }, i) => (
++          <Card key={l} className={`flex items-center gap-4 animate-fade-up ${DELAY[i]}`}>
++            <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${tone}`}>
++              <Icon size={20} />
++            </div>
++            <div>
++              <div className="text-2xl font-bold tabular-nums text-slate-900">{n}</div>
++              <div className="text-sm text-slate-600">{l}</div>
+             </div>
+-            <h3 className="font-semibold text-slate-900">{t}</h3>
+-            <p className="text-sm text-slate-600">{d}</p>
+           </Card>
+         ))}
+-      </div>
+-    </section>
++      </section>
+ 
+-    {/* ---------- Who is this for ---------- */}
+-    <section className="grid md:grid-cols-3 gap-6">
+-      {[
+-        { icon: GraduationCap, t: "Students", d: "Undergrad or postgrad — a lab companion for your DIP course." },
+-        { icon: Users,         t: "Instructors", d: "Ready-made interactive demos for lectures and assignments." },
+-        { icon: Rocket,        t: "Self-learners", d: "Anyone curious about how image processing actually works." },
+-      ].map(({ icon: Icon, t, d }, i) => (
+-        <Card key={t} className={`space-y-2 animate-fade-up delay-${(i + 1) * 100}`}>
+-          <div className="w-10 h-10 rounded-lg bg-violet-50 text-violet-700 grid place-items-center">
+-            <Icon size={18} />
+-          </div>
+-          <h3 className="font-semibold text-slate-900">{t}</h3>
+-          <p className="text-sm text-slate-600">{d}</p>
+-        </Card>
+-      ))}
+-    </section>
+-
+-    {/* ---------- Tech ---------- */}
+-    <section>
+-      <h2 className="text-2xl font-bold text-slate-900 text-center">
+-        Built with boring, reliable tools
+-      </h2>
+-      <p className="text-slate-600 mt-2 text-center max-w-2xl mx-auto">
+-        No server. No database. No login. Just static files served from a CDN.
+-      </p>
++      {/* ---------- Anatomy of an experiment ---------- */}
++      <section>
++        <div className="section-head">
++          <h2 className="section-title text-3xl">Every experiment is a self-contained lesson</h2>
++          <p className="mt-3 text-slate-600">
++            The same structure across the board — you always know where to look.
++          </p>
++        </div>
++        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
++          {PARTS.map(({ icon: Icon, t, d }, i) => (
++            <Card key={t} className={`h-full space-y-2 animate-fade-up ${DELAY[i]}`}>
++              <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand-50 text-brand-700">
++                <Icon size={18} />
++              </div>
++              <h3 className="font-semibold text-slate-900">{t}</h3>
++              <p className="text-sm leading-relaxed text-slate-600">{d}</p>
++            </Card>
++          ))}
++        </div>
++      </section>
+ 
+-      <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+-        {[
+-          "React 18",
+-          "TypeScript",
+-          "Vite",
+-          "Tailwind CSS",
+-          "Canvas 2D",
+-          "jsPDF",
+-        ].map((t, i) => (
+-          <div
+-            key={t}
+-            className={`text-center px-3 py-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 animate-fade-up delay-${(i + 1) * 100}`}
+-          >
+-            {t}
+-          </div>
+-        ))}
+-      </div>
+-    </section>
++      {/* ---------- Audience ---------- */}
++      <section>
++        <div className="section-head">
++          <h2 className="section-title text-3xl">Who is this for?</h2>
++        </div>
++        <div className="mt-8 grid gap-5 md:grid-cols-3">
++          {AUDIENCE.map(({ icon: Icon, t, d }, i) => (
++            <Card key={t} className={`h-full space-y-2 animate-fade-up ${DELAY[i]}`}>
++              <div className="grid h-10 w-10 place-items-center rounded-lg bg-violet-50 text-violet-700">
++                <Icon size={18} />
++              </div>
++              <h3 className="font-semibold text-slate-900">{t}</h3>
++              <p className="text-sm leading-relaxed text-slate-600">{d}</p>
++            </Card>
++          ))}
++        </div>
++      </section>
+ 
+-    {/* ---------- FAQ ---------- */}
+-    <section>
+-      <h2 className="text-2xl font-bold text-slate-900 text-center">FAQ</h2>
+-      <div className="mt-6 space-y-3">
+-        {[
+-          {
+-            q: "Do I need to install anything?",
+-            a: "No. Everything runs in your browser. Just open a module and start experimenting.",
+-          },
+-          {
+-            q: "Does my image leave my device?",
+-            a: "No. All processing happens locally on your machine — nothing is uploaded anywhere.",
+-          },
+-          {
+-            q: "Can I download the lab report?",
+-            a: "Yes. Every experiment has a Download PDF button that generates a printable lab report with theory, code, and resources.",
+-          },
+-          {
+-            q: "Is the source code available?",
+-            a: "The Python reference code shown in each experiment is copy-paste ready and uses standard OpenCV / NumPy. Run it locally to reproduce the result on any image.",
+-          },
+-          {
+-            q: "Can I use this in a course?",
+-            a: "Yes. It's designed as a companion to any standard Digital Image Processing syllabus (Gonzalez & Woods, Jain, etc.).",
+-          },
+-        ].map(({ q, a }, i) => (
+-          <details
+-            key={q}
+-            className={`group rounded-lg border border-slate-200 bg-white animate-fade-up delay-${Math.min((i + 1) * 100, 500)}`}
+-          >
+-            <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between">
+-              <span className="font-medium text-slate-800">{q}</span>
+-              <span className="text-slate-400 group-open:rotate-45 transition-transform">+</span>
+-            </summary>
+-            <div className="px-4 pb-4 text-sm text-slate-600">{a}</div>
+-          </details>
+-        ))}
+-      </div>
+-    </section>
++      {/* ---------- Tech ---------- */}
++      <section>
++        <div className="section-head">
++          <h2 className="section-title text-3xl">Built with boring, reliable tools</h2>
++          <p className="mt-3 text-slate-600">
++            No server. No database. No login. Just static files served from a CDN.
++          </p>
++        </div>
++        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
++          {TECH.map((t) => (
++            <li
++              key={t}
++              className="rounded-lg border border-slate-200 bg-surface px-3 py-3 text-center text-xs font-medium text-slate-700"
++            >
++              {t}
++            </li>
++          ))}
++        </ul>
++      </section>
+ 
+-    {/* ---------- Contact ---------- */}
+-    <section className="text-center">
+-      <h2 className="text-2xl font-bold text-slate-900">Get in touch</h2>
+-      <p className="text-slate-600 mt-2">
+-        Questions, feedback, or a new experiment you'd like to see? We'd love to hear from you.
+-      </p>
+-      <div className="mt-5 flex flex-wrap justify-center gap-3">
+-        <a href="mailto:hello@pixel-lab.app" className="btn-secondary">
+-          <Mail size={16} /> hello@pixel-lab.app
+-        </a>
+-        <a
+-          href="https://github.com/"
+-          target="_blank"
+-          rel="noopener noreferrer"
+-          className="btn-secondary"
+-        >
+-          <Github size={16} /> View on GitHub
+-        </a>
+-      </div>
+-    </section>
++      {/* ---------- FAQ ---------- */}
++      <section className="mx-auto w-full max-w-3xl">
++        <h2 className="section-title text-center text-3xl">FAQ</h2>
++        <div className="mt-8 space-y-3">
++          {FAQ.map(({ q, a }) => (
++            <details key={q} className="group rounded-lg border border-slate-200 bg-surface">
++              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
++                <span className="font-medium text-slate-800">{q}</span>
++                <Plus size={16} className="shrink-0 text-slate-400 transition-transform group-open:rotate-45" />
++              </summary>
++              <div className="px-4 pb-4 text-sm leading-relaxed text-slate-600">{a}</div>
++            </details>
++          ))}
++        </div>
++      </section>
+ 
+-    {/* ---------- CTA ---------- */}
+-    <section className="text-center pt-4">
+-      <Link to="/modules" className="btn-primary">
+-        Start with Module 1 <ArrowRight size={16} />
+-      </Link>
+-    </section>
++      {/* ---------- Contribute / contact + CTA ---------- */}
++      <section className="rounded-2xl border border-slate-200 bg-surface px-6 py-12 text-center sm:px-12">
++        <h2 className="section-title text-3xl">Questions, feedback or a new experiment idea?</h2>
++        <p className="mx-auto mt-3 max-w-xl text-slate-600">
++          Open an issue or send a pull request — contributions and corrections are welcome.
++        </p>
++        <div className="mt-6 flex flex-wrap justify-center gap-3">
++          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary">
++            <GithubIcon size={16} /> View on GitHub
++          </a>
++          <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary">
++            <Bug size={16} /> Report an issue
++          </a>
++          <Link to="/modules" className="btn-primary">
++            Start with Module 1 <ArrowRight size={16} />
++          </Link>
++        </div>
++      </section>
++    </div>
+   </div>
+-);
+\ No newline at end of file
++);
+diff --git a/src/pages/ExperimentPage.tsx b/src/pages/ExperimentPage.tsx
+index b92cfdd..2f847b1 100644
+--- a/src/pages/ExperimentPage.tsx
++++ b/src/pages/ExperimentPage.tsx
+@@ -7,7 +7,7 @@ import {
+ 
+ import { getExperiment } from "../lib/experiments";
+ import { getModule } from "../data/modules";
+-import { DEFAULT_SAMPLE } from "../lib/constants";
++import { AVAILABLE_SAMPLES, DEFAULT_SAMPLE } from "../lib/constants";
+ 
+ import { Breadcrumbs } from "../components/common/Breadcrumbs";
+ import { Card } from "../components/common/Card";
+@@ -38,10 +38,13 @@ export const ExperimentPage: React.FC = () => {
+   const experiment = experimentId ? getExperiment(experimentId) : undefined;
+   if (!experiment) return <Navigate to="/modules" replace />;
+   const mod = getModule(experiment.moduleId);
+-  const sampleImage = experiment.sampleImage ?? DEFAULT_SAMPLE;
++  const sampleImage =
++    experiment.sampleImage && AVAILABLE_SAMPLES.includes(experiment.sampleImage)
++      ? experiment.sampleImage
++      : DEFAULT_SAMPLE;
+ 
+   return (
+-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
++    <div className="page-container py-10">
+       <Breadcrumbs
+         items={[
+           { label: "Home", to: "/" },
+@@ -72,7 +75,7 @@ export const ExperimentPage: React.FC = () => {
+       {/* Sticky nav */}
+       <nav
+         aria-label="Experiment sections"
+-        className="sticky top-16 z-30 mt-6 -mx-4 sm:mx-0 px-4 sm:px-0 bg-slate-50/90 backdrop-blur py-2 border-y border-slate-200"
++        className="sticky top-16 z-30 mt-6 -mx-4 sm:mx-0 px-4 sm:px-0 bg-page/90 backdrop-blur py-2 border-y border-slate-200"
+       >
+         <ul className="flex gap-1 overflow-x-auto text-sm">
+           {NAV.map((n) => (
+@@ -94,8 +97,8 @@ export const ExperimentPage: React.FC = () => {
+           subtitle="Understand what it is, why we need it, and how it works."
+           tone="brand"
+         >
+-          <div className="grid lg:grid-cols-3 gap-6">
+-            <div className="lg:col-span-2 space-y-4">
++          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] items-start">
++            <div className="min-w-0 space-y-4">
+               {experiment.coreConcept && (
+                 <Card>
+                   <h3 className="font-semibold text-slate-800 mb-2">Core Concept</h3>
+diff --git a/src/pages/Home.tsx b/src/pages/Home.tsx
+index 9e731c1..ffcf306 100644
+--- a/src/pages/Home.tsx
++++ b/src/pages/Home.tsx
+@@ -12,299 +12,238 @@ import {
+   Waves,
+   Layers,
+   Scissors,
++  SlidersHorizontal,
++  Code2,
++  FileDown,
+ } from "lucide-react";
+-import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from "../lib/constants";
++import { APP_DESCRIPTION, REPO_URL } from "../lib/constants";
+ import { modules } from "../data/modules";
+ import { experiments } from "../lib/experiments";
+ import { Card } from "../components/common/Card";
++import { ExperimentCard } from "../components/lab/ExperimentCard";
++import { useTheme, type Theme } from "../hooks/useTheme";
+ 
+-/* ------------------------------------------------------------------
+- * Fixed delay class map — every class name is a literal string so
+- * Tailwind's scanner keeps them all in the build.
+- * ---------------------------------------------------------------- */
+ const DELAY = [
+-  "delay-100",
+-  "delay-200",
+-  "delay-300",
+-  "delay-400",
+-  "delay-500",
+-  "delay-600",
+-  "delay-700",
++  "delay-100", "delay-200", "delay-300", "delay-400", "delay-500", "delay-600", "delay-700",
+ ] as const;
+ 
+ /* ==================================================================
+- * Hero visual — a looping, light-themed image-processing animation.
+- * No dark frame: background stays transparent; only strokes drawn.
++ * Hero visual — a looping image-processing animation.
++ * Every stage is rendered ONCE per theme; the loop only cross-fades,
++ * so it stays cheap even on low-end laptops.
+  * ================================================================== */
+-const HeroCanvas: React.FC = () => {
+-  const canvasRef = useRef<HTMLCanvasElement>(null);
++const SIZE = 340;
++
++const PALETTE: Record<Theme, {
++  ring: string; ringMajor: string; dot: string; edge: [number, number, number];
++  pillFill: string; pillStroke: string; pillText: string;
++}> = {
++  light: {
++    ring: "rgba(148, 163, 184, 0.55)",
++    ringMajor: "rgba(28, 98, 245, 0.85)",
++    dot: "rgba(28, 98, 245, 0.9)",
++    edge: [28, 98, 245],
++    pillFill: "rgba(255, 255, 255, 0.94)",
++    pillStroke: "rgba(226, 232, 240, 1)",
++    pillText: "#1c62f5",
++  },
++  dark: {
++    ring: "rgba(148, 163, 184, 0.40)",
++    ringMajor: "rgba(89, 165, 255, 0.9)",
++    dot: "rgba(89, 165, 255, 0.95)",
++    edge: [89, 165, 255],
++    pillFill: "rgba(18, 26, 46, 0.94)",
++    pillStroke: "rgba(51, 65, 85, 1)",
++    pillText: "#8ec6ff",
++  },
++};
+ 
+-  useEffect(() => {
+-    const canvas = canvasRef.current;
+-    if (!canvas) return;
+-    const ctx = canvas.getContext("2d");
+-    if (!ctx) return;
+-
+-    const size = 340;
+-    const dpr = window.devicePixelRatio || 1;
+-    canvas.width = size * dpr;
+-    canvas.height = size * dpr;
+-    canvas.style.width = `${size}px`;
+-    canvas.style.height = `${size}px`;
+-    ctx.scale(dpr, dpr);
+-
+-    // -------- Build the pristine source pattern (light theme) --------
+-    const src = document.createElement("canvas");
+-    src.width = size;
+-    src.height = size;
+-    const sctx = src.getContext("2d")!;
+-
+-    // Transparent background — let the section's gradient show through
+-    sctx.clearRect(0, 0, size, size);
+-
+-    const cx = size / 2;
+-    const cy = size / 2;
+-
+-    // Concentric rings — brand blue fading out
+-    for (let r = 30; r <= size / 2 - 24; r += 22) {
+-      sctx.beginPath();
+-      sctx.arc(cx, cy, r, 0, Math.PI * 2);
+-      sctx.strokeStyle =
+-        r % 66 === 0
+-          ? "rgba(28, 98, 245, 0.85)"
+-          : "rgba(148, 163, 184, 0.55)";
+-      sctx.lineWidth = r % 66 === 0 ? 4 : 2;
+-      sctx.stroke();
++const LABELS = ["Source", "Downsampled", "Quantized", "Edges", "Rotate 90°"];
++
++function makeCanvas() {
++  const c = document.createElement("canvas");
++  c.width = SIZE;
++  c.height = SIZE;
++  return c;
++}
++
++function buildStages(theme: Theme): HTMLCanvasElement[] {
++  const p = PALETTE[theme];
++
++  // 0 — source pattern (transparent background)
++  const src = makeCanvas();
++  const s = src.getContext("2d")!;
++  const cx = SIZE / 2;
++  for (let r = 30; r <= SIZE / 2 - 24; r += 22) {
++    s.beginPath();
++    s.arc(cx, cx, r, 0, Math.PI * 2);
++    s.strokeStyle = r % 66 === 0 ? p.ringMajor : p.ring;
++    s.lineWidth = r % 66 === 0 ? 4 : 2;
++    s.stroke();
++  }
++  s.beginPath();
++  s.arc(cx, cx, 8, 0, Math.PI * 2);
++  s.fillStyle = p.dot;
++  s.fill();
++  const square = (x: number, y: number, color: string) => {
++    s.fillStyle = color;
++    s.beginPath();
++    s.roundRect(x - 14, y - 14, 28, 28, 6);
++    s.fill();
++  };
++  square(SIZE * 0.22, SIZE * 0.22, "rgba(251, 191, 36, 0.92)");
++  square(SIZE * 0.78, SIZE * 0.78, "rgba(16, 185, 129, 0.92)");
++
++  // 1 — downsampled (nearest-neighbour blow-up of a 1/6 copy)
++  const down = makeCanvas();
++  {
++    const small = document.createElement("canvas");
++    small.width = small.height = Math.floor(SIZE / 6);
++    const sm = small.getContext("2d")!;
++    sm.imageSmoothingEnabled = false;
++    sm.drawImage(src, 0, 0, small.width, small.height);
++    const d = down.getContext("2d")!;
++    d.imageSmoothingEnabled = false;
++    d.drawImage(small, 0, 0, SIZE, SIZE);
++  }
++
++  // 2 — quantized
++  const quant = makeCanvas();
++  {
++    const q = quant.getContext("2d")!;
++    q.drawImage(src, 0, 0);
++    const img = q.getImageData(0, 0, SIZE, SIZE);
++    const d = img.data;
++    const step = 96;
++    for (let i = 0; i < d.length; i += 4) {
++      if (d[i + 3] === 0) continue;
++      d[i]     = Math.floor(d[i] / step) * step + step / 2;
++      d[i + 1] = Math.floor(d[i + 1] / step) * step + step / 2;
++      d[i + 2] = Math.floor(d[i + 2] / step) * step + step / 2;
+     }
+-
+-    // A soft center dot
+-    sctx.beginPath();
+-    sctx.arc(cx, cy, 8, 0, Math.PI * 2);
+-    sctx.fillStyle = "rgba(28, 98, 245, 0.9)";
+-    sctx.fill();
+-
+-    // Accent squares at diagonals (amber + emerald)
+-    const square = (x: number, y: number, color: string) => {
+-      sctx.fillStyle = color;
+-      sctx.beginPath();
+-      const r = 14;
+-      const rad = 6;
+-      sctx.moveTo(x - r + rad, y - r);
+-      sctx.arcTo(x + r, y - r, x + r, y + r, rad);
+-      sctx.arcTo(x + r, y + r, x - r, y + r, rad);
+-      sctx.arcTo(x - r, y + r, x - r, y - r, rad);
+-      sctx.arcTo(x - r, y - r, x + r, y - r, rad);
+-      sctx.closePath();
+-      sctx.fill();
+-    };
+-    square(size * 0.22, size * 0.22, "rgba(251, 191, 36, 0.9)");
+-    square(size * 0.78, size * 0.78, "rgba(16, 185, 129, 0.9)");
+-
+-    // -------- Animation loop --------
+-    let t = 0;
+-    let raf = 0;
+-
+-    // Helper: process a source canvas into a downsampled canvas
+-    const downsample = (source: HTMLCanvasElement, factor: number) => {
+-      const small = document.createElement("canvas");
+-      small.width = Math.max(1, Math.floor(size / factor));
+-      small.height = Math.max(1, Math.floor(size / factor));
+-      const smctx = small.getContext("2d")!;
+-      smctx.imageSmoothingEnabled = false;
+-      smctx.drawImage(source, 0, 0, small.width, small.height);
+-      return small;
+-    };
+-
+-    // Helper: quantize a canvas in place, preserving alpha
+-    const quantizeInPlace = (target: HTMLCanvasElement, step: number) => {
+-      const tctx = target.getContext("2d")!;
+-      const img = tctx.getImageData(0, 0, target.width, target.height);
+-      const p = img.data;
+-      for (let i = 0; i < p.length; i += 4) {
+-        if (p[i + 3] === 0) continue; // skip fully transparent pixels
+-        p[i]     = Math.floor(p[i] / step) * step + step / 2;
+-        p[i + 1] = Math.floor(p[i + 1] / step) * step + step / 2;
+-        p[i + 2] = Math.floor(p[i + 2] / step) * step + step / 2;
+-      }
+-      tctx.putImageData(img, 0, 0);
+-    };
+-
+-    // Helper: sobel-style edge detection on the alpha channel — keeps bg transparent
+-    const edgesOnly = (source: HTMLCanvasElement) => {
+-      const sctx2 = source.getContext("2d")!;
+-      const img = sctx2.getImageData(0, 0, source.width, source.height);
+-      const p = img.data;
+-      const W = source.width;
+-      const H = source.height;
+-
+-      const gray = new Float32Array(W * H);
+-      const alpha = new Uint8Array(W * H);
+-      for (let i = 0, j = 0; i < p.length; i += 4, j++) {
+-        gray[j] =
+-          0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+-        alpha[j] = p[i + 3];
+-      }
+-
+-      const out = new ImageData(W, H);
+-      const op = out.data;
+-      for (let y = 1; y < H - 1; y++) {
+-        for (let x = 1; x < W - 1; x++) {
+-          const idx = y * W + x;
+-          if (alpha[idx] === 0) continue;
+-          const gx =
+-            -gray[idx - W - 1] - 2 * gray[idx - 1] - gray[idx + W - 1] +
+-            gray[idx - W + 1] + 2 * gray[idx + 1] + gray[idx + W + 1];
+-          const gy =
+-            -gray[idx - W - 1] - 2 * gray[idx - W] - gray[idx - W + 1] +
+-            gray[idx + W - 1] + 2 * gray[idx + W] + gray[idx + W + 1];
+-          const mag = Math.min(255, Math.sqrt(gx * gx + gy * gy));
+-          const o = idx * 4;
+-          op[o] = 28;
+-          op[o + 1] = 98;
+-          op[o + 2] = 245;
+-          op[o + 3] = Math.min(255, mag * 1.5);
+-        }
++    q.putImageData(img, 0, 0);
++  }
++
++  // 3 — Sobel edges on the alpha-weighted luminance
++  const edges = makeCanvas();
++  {
++    const img = s.getImageData(0, 0, SIZE, SIZE).data;
++    const gray = new Float32Array(SIZE * SIZE);
++    for (let i = 0, j = 0; i < img.length; i += 4, j++) {
++      gray[j] = img[i + 3]; // stroke coverage (alpha) is the signal on a transparent canvas
++    }
++    const out = new ImageData(SIZE, SIZE);
++    const o = out.data;
++    for (let y = 1; y < SIZE - 1; y++) {
++      for (let x = 1; x < SIZE - 1; x++) {
++        const i = y * SIZE + x;
++        const gx =
++          -gray[i - SIZE - 1] - 2 * gray[i - 1] - gray[i + SIZE - 1] +
++           gray[i - SIZE + 1] + 2 * gray[i + 1] + gray[i + SIZE + 1];
++        const gy =
++          -gray[i - SIZE - 1] - 2 * gray[i - SIZE] - gray[i - SIZE + 1] +
++           gray[i + SIZE - 1] + 2 * gray[i + SIZE] + gray[i + SIZE + 1];
++        const mag = Math.min(255, Math.hypot(gx, gy) * 1.5);
++        const k = i * 4;
++        o[k] = p.edge[0]; o[k + 1] = p.edge[1]; o[k + 2] = p.edge[2];
++        o[k + 3] = mag;
+       }
+-      const outCanvas = document.createElement("canvas");
+-      outCanvas.width = W;
+-      outCanvas.height = H;
+-      outCanvas.getContext("2d")!.putImageData(out, 0, 0);
+-      return outCanvas;
+-    };
++    }
++    edges.getContext("2d")!.putImageData(out, 0, 0);
++  }
++
++  // 4 — rotated 90°
++  const rot = makeCanvas();
++  {
++    const r = rot.getContext("2d")!;
++    r.translate(SIZE / 2, SIZE / 2);
++    r.rotate(Math.PI / 2);
++    r.translate(-SIZE / 2, -SIZE / 2);
++    r.drawImage(src, 0, 0);
++  }
++
++  return [src, down, quant, edges, rot];
++}
+ 
+-    const draw = () => {
+-      t += 0.006;
+-      // 6 stages, 1.3 s each → smooth cross-fade
+-      const STAGES = 6;
+-      const raw = (t * 1.3) % STAGES;
+-      const stage = Math.floor(raw);
+-      const blend = raw - stage; // 0..1 fade into next stage
+-
+-      // Compute the "current" and "next" rendered canvases
+-      const renderStage = (idx: number): HTMLCanvasElement => {
+-        switch (idx % STAGES) {
+-          case 0: {
+-            // Source
+-            return src;
+-          }
+-          case 1: {
+-            // Downsampled
+-            const c = document.createElement("canvas");
+-            c.width = size;
+-            c.height = size;
+-            const small = downsample(src, 6);
+-            const cctx = c.getContext("2d")!;
+-            cctx.imageSmoothingEnabled = false;
+-            cctx.drawImage(small, 0, 0, size, size);
+-            cctx.imageSmoothingEnabled = true;
+-            return c;
+-          }
+-          case 2: {
+-            // Quantized
+-            const c = document.createElement("canvas");
+-            c.width = size;
+-            c.height = size;
+-            c.getContext("2d")!.drawImage(src, 0, 0);
+-            quantizeInPlace(c, 96);
+-            return c;
+-          }
+-          case 3: {
+-            // Edges
+-            return edgesOnly(src);
+-          }
+-          case 4: {
+-            // Rotated 90°
+-            const c = document.createElement("canvas");
+-            c.width = size;
+-            c.height = size;
+-            const cctx = c.getContext("2d")!;
+-            cctx.translate(size / 2, size / 2);
+-            cctx.rotate(Math.PI / 2);
+-            cctx.translate(-size / 2, -size / 2);
+-            cctx.drawImage(src, 0, 0);
+-            return c;
+-          }
+-          case 5:
+-          default: {
+-            // Source again (close the loop smoothly)
+-            return src;
+-          }
+-        }
+-      };
+-
+-      const a = renderStage(stage);
+-      const b = renderStage(stage + 1);
+-
+-      // Crossfade
+-      ctx.clearRect(0, 0, size, size);
+-      ctx.globalAlpha = 1;
+-      ctx.drawImage(a, 0, 0, size, size);
+-      ctx.globalAlpha = blend;
+-      ctx.drawImage(b, 0, 0, size, size);
+-      ctx.globalAlpha = 1;
++const HeroCanvas: React.FC = () => {
++  const canvasRef = useRef<HTMLCanvasElement>(null);
++  const { theme } = useTheme();
+ 
+-      // Phase label at bottom-center — light pill, dark text
+-      const labels = [
+-        "Source",
+-        "Downsampled",
+-        "Quantized",
+-        "Edges",
+-        "Rotate 90°",
+-        "Source",
+-      ];
+-      const label = labels[stage] ?? labels[0];
+-      const lw = ctx.measureText(label).width + 24;
+-      ctx.font =
+-        "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+-      const textW = ctx.measureText(label).width;
+-      const pillW = textW + 24;
+-      const pillH = 22;
+-      const px = (size - pillW) / 2;
+-      const py = size - 34;
+-
+-      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+-      ctx.strokeStyle = "rgba(226, 232, 240, 1)";
++  useEffect(() => {
++    const canvas = canvasRef.current;
++    const ctx = canvas?.getContext("2d");
++    if (!canvas || !ctx) return;
++
++    const dpr = Math.min(window.devicePixelRatio || 1, 2);
++    canvas.width = SIZE * dpr;
++    canvas.height = SIZE * dpr;
++    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++
++    const stages = buildStages(theme);
++    const pal = PALETTE[theme];
++    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
++
++    const drawPill = (label: string) => {
++      ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
++      const w = ctx.measureText(label).width + 24;
++      const h = 22;
++      const x = (SIZE - w) / 2;
++      const y = SIZE - 34;
++      ctx.fillStyle = pal.pillFill;
++      ctx.strokeStyle = pal.pillStroke;
+       ctx.lineWidth = 1;
+       ctx.beginPath();
+-      ctx.roundRect(px, py, pillW, pillH, 999);
++      ctx.roundRect(x, y, w, h, 999);
+       ctx.fill();
+       ctx.stroke();
+-
+-      ctx.fillStyle = "#1c62f5";
+-      ctx.font =
+-        "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
++      ctx.fillStyle = pal.pillText;
+       ctx.textAlign = "center";
+       ctx.textBaseline = "middle";
+-      ctx.fillText(label, size / 2, py + pillH / 2);
+-
+-      void lw;
++      ctx.fillText(label, SIZE / 2, y + h / 2);
++    };
+ 
+-      raf = requestAnimationFrame(draw);
++    const frame = (raw: number) => {
++      const n = stages.length;
++      const idx = Math.floor(raw) % n;
++      const blend = raw - Math.floor(raw);
++      ctx.clearRect(0, 0, SIZE, SIZE);
++      ctx.globalAlpha = 1;
++      ctx.drawImage(stages[idx], 0, 0);
++      ctx.globalAlpha = blend;
++      ctx.drawImage(stages[(idx + 1) % n], 0, 0);
++      ctx.globalAlpha = 1;
++      drawPill(LABELS[idx]);
+     };
+ 
+-    raf = requestAnimationFrame(draw);
++    if (reduce) {
++      frame(0);
++      return;
++    }
++
++    let raf = 0;
++    const start = performance.now();
++    const SECONDS_PER_STAGE = 1.6;
++    const loop = (now: number) => {
++      frame(Math.max(0, now - start) / 1000 / SECONDS_PER_STAGE);
++      raf = requestAnimationFrame(loop);
++    };
++    raf = requestAnimationFrame(loop);
+     return () => cancelAnimationFrame(raf);
+-  }, []);
++  }, [theme]);
+ 
+   return (
+-    <div className="relative">
+-      {/* Soft glow behind the animation */}
+-      <div className="absolute inset-4 rounded-full bg-gradient-to-br from-brand-400/40 via-violet-400/25 to-emerald-400/30 blur-3xl" />
+-
+-      {/* Floating decorative orbits (purely decorative, no canvas) */}
+-      <div className="absolute inset-0 rounded-full border border-brand-200/60 animate-float-slow" />
+-      <div className="absolute inset-8 rounded-full border border-emerald-200/50 animate-float-med" />
+-
+-      {/* Actual animation canvas — transparent bg */}
+-      <div className="relative">
+-        <canvas ref={canvasRef} className="block mx-auto" />
+-      </div>
+-    </div>
++    <canvas
++      ref={canvasRef}
++      role="img"
++      aria-label="Animation of an image being downsampled, quantized, edge-detected and rotated"
++      className="absolute inset-0 h-full w-full"
++    />
+   );
+ };
+ 
+ /* ==================================================================
+- * Floating chip
++ * Floating chip — positioned relative to the square stage, so it stays
++ * attached to the animation at every screen width.
+  * ================================================================== */
+ const Chip: React.FC<{
+   icon: React.ElementType;
+@@ -314,7 +253,7 @@ const Chip: React.FC<{
+   delay?: string;
+ }> = ({ icon: Icon, label, position, float, delay = "" }) => (
+   <div
+-    className={`absolute hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs font-medium text-slate-700 ${position} ${float} ${delay}`}
++    className={`absolute hidden items-center gap-1.5 rounded-full border border-slate-200 bg-surface px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm sm:flex ${position} ${float} ${delay}`}
+   >
+     <Icon size={12} className="text-brand-600" />
+     {label}
+@@ -324,48 +263,58 @@ const Chip: React.FC<{
+ /* ==================================================================
+  * Page
+  * ================================================================== */
++const STATS = [
++  { n: modules.length, l: "Modules", icon: FlaskConical, tone: "text-brand-600 bg-brand-50" },
++  { n: experiments.length, l: "Experiments", icon: BookOpen, tone: "text-violet-600 bg-violet-50" },
++  { n: "PDF", l: "Downloadable lab reports", icon: Download, tone: "text-emerald-600 bg-emerald-50" },
++];
++
++const STEPS = [
++  { icon: BookOpen, t: "Read the idea", d: "A short theory section with the formula and the intuition behind it." },
++  { icon: SlidersHorizontal, t: "Play with it", d: "Move sliders and watch the before/after canvases update instantly." },
++  { icon: Code2, t: "Reproduce it", d: "Copy the OpenCV / NumPy reference code and run it on your machine." },
++  { icon: FileDown, t: "Take it with you", d: "Download the whole experiment as a printable PDF lab report." },
++];
++
+ export const Home: React.FC = () => (
+   <div>
+     {/* ============== HERO ============== */}
+-    <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white">
++    <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 to-page">
+       <div
+-        className="absolute inset-0 opacity-[0.35] pointer-events-none"
++        aria-hidden
++        className="pointer-events-none absolute inset-0 opacity-40"
+         style={{
+           backgroundImage:
+-            "linear-gradient(#cbd5e1 1px, transparent 1px), linear-gradient(90deg, #cbd5e1 1px, transparent 1px)",
++            "linear-gradient(var(--color-slate-300) 1px, transparent 1px), linear-gradient(90deg, var(--color-slate-300) 1px, transparent 1px)",
+           backgroundSize: "32px 32px",
+-          maskImage:
+-            "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+-          WebkitMaskImage:
+-            "radial-gradient(ellipse at center, black 30%, transparent 75%)",
++          maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
++          WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+         }}
+       />
+ 
+-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+-          {/* Left: text */}
+-          <div>
+-            <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase text-brand-700 bg-brand-100 px-3 py-1 rounded-full animate-fade-up">
+-              <Sparkles size={14} /> Interactive Learning · No setup required
++      <div className="page-container relative py-14 sm:py-20 lg:py-24">
++        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
++          {/* Text */}
++          <div className="text-center lg:text-left">
++            <span className="eyebrow animate-fade-up">
++              <Sparkles size={14} /> Interactive learning · No setup
+             </span>
+ 
+-            <h1 className="mt-5 text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 animate-fade-up delay-100">
+-              <span className="inline-block">Learn</span>{" "}
+-              <span className="relative inline-block">
+-                <span className="bg-gradient-to-r from-brand-600 via-violet-600 to-emerald-500 bg-clip-text text-transparent animate-gradient">
+-                  Digital Image Processing
+-                </span>
+-              </span>{" "}
+-              <span className="block mt-1 text-slate-700 text-2xl sm:text-4xl font-semibold">
++            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl animate-fade-up delay-100">
++              Learn{" "}
++              <span className="animate-gradient bg-gradient-to-r from-brand-600 via-violet-600 to-emerald-500 bg-clip-text text-transparent">
++                Digital Image Processing
++              </span>
++              <span className="mt-2 block text-2xl font-semibold text-slate-700 sm:text-4xl">
+                 by doing.
+               </span>
+             </h1>
+ 
+-            <p className="mt-5 max-w-2xl text-slate-600 animate-fade-up delay-200">
++            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0 animate-fade-up delay-200">
+               {APP_DESCRIPTION}
+             </p>
+ 
+-            <div className="mt-8 flex flex-wrap items-center gap-3 animate-fade-up delay-300">
++            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start animate-fade-up delay-300">
+               <Link to="/modules" className="btn-primary">
+                 Start exploring <ArrowRight size={16} />
+               </Link>
+@@ -374,86 +323,166 @@ export const Home: React.FC = () => (
+               </Link>
+             </div>
+ 
+-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 animate-fade-in delay-500">
+-              <span className="inline-flex items-center gap-2">
+-                <span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-500 pulse-dot" />
+-                <span>{experiments.length} experiments live</span>
+-              </span>
+-              <span>{modules.length} modules</span>
+-              <span>Browser-based · no install</span>
+-            </div>
++            <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500 lg:justify-start animate-fade-in delay-500">
++              <li className="inline-flex items-center gap-2">
++                <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-emerald-500 text-emerald-500" />
++                {experiments.length} experiments live
++              </li>
++              <li>{modules.length} modules</li>
++              <li>Runs in your browser</li>
++            </ul>
+           </div>
+ 
+-          {/* Right: animated canvas */}
+-          <div className="relative flex justify-center lg:justify-end animate-fade-up delay-300">
+-            <HeroCanvas />
+-
+-            <Chip
+-              icon={Binary}
+-              label="Quantize"
+-              position="-top-2 left-6"
+-              float="animate-float-slow"
+-            />
+-            <Chip
+-              icon={Waves}
+-              label="Sobel"
+-              position="top-1/3 -right-2"
+-              float="animate-float-med"
+-              delay="delay-200"
+-            />
+-            <Chip
+-              icon={Palette}
+-              label="HSV"
+-              position="top-4 -left-4"
+-              float="animate-float-slow"
+-              delay="delay-300"
+-            />
+-            <Chip
+-              icon={Layers}
+-              label="Morphology"
+-              position="top-2/3 -left-2"
+-              float="animate-float-med"
+-              delay="delay-400"
+-            />
+-            <Chip
+-              icon={Scissors}
+-              label="Segment"
+-              position="bottom-4 right-2"
+-              float="animate-float-slow"
+-              delay="delay-500"
+-            />
+-            <Chip
+-              icon={Cpu}
+-              label="OpenCV ready"
+-              position="-top-3 right-12"
+-              float="animate-float-med"
+-              delay="delay-700"
+-            />
++          {/* Animated stage */}
++          <div className="flex justify-center lg:justify-end animate-fade-up delay-300">
++            <div className="relative aspect-square w-full max-w-[22rem] sm:max-w-[26rem]">
++              {/* soft glow + orbits, all clipped to the stage */}
++              <div className="absolute inset-4 rounded-full bg-gradient-to-br from-brand-400/40 via-violet-400/25 to-emerald-400/30 blur-3xl" />
++              <div className="absolute inset-0 rounded-full border border-brand-200/70 animate-float-slow" />
++              <div className="absolute inset-8 rounded-full border border-emerald-200/60 animate-float-med" />
++
++              <div className="absolute inset-6 sm:inset-8">
++                <HeroCanvas />
++              </div>
++
++              <Chip icon={Binary}   label="Quantize"     position="left-0 top-6"      float="animate-float-slow" />
++              <Chip icon={Cpu}      label="OpenCV ready" position="right-0 top-2"     float="animate-float-med"  delay="delay-700" />
++              <Chip icon={Palette}  label="HSV"          position="-left-2 top-[42%]" float="animate-float-slow" delay="delay-300" />
++              <Chip icon={Waves}    label="Sobel"        position="-right-2 top-[48%]" float="animate-float-med" delay="delay-200" />
++              <Chip icon={Layers}   label="Morphology"   position="bottom-14 left-0"  float="animate-float-med"  delay="delay-400" />
++              <Chip icon={Scissors} label="Segment"      position="bottom-6 right-2"  float="animate-float-slow" delay="delay-500" />
++            </div>
+           </div>
+         </div>
+       </div>
+     </section>
+ 
+     {/* ============== STATS ============== */}
+-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-3 gap-4 -mt-4">
+-      {[
+-        { n: modules.length, l: "Modules", icon: FlaskConical, tone: "text-brand-600 bg-brand-50" },
+-        { n: experiments.length, l: "Experiments", icon: BookOpen, tone: "text-violet-600 bg-violet-50" },
+-        { n: "PDF", l: "Downloadable reports", icon: Download, tone: "text-emerald-600 bg-emerald-50" },
+-      ].map(({ n, l, icon: Icon, tone }, i) => (
+-        <Card
+-          key={l}
+-          className={`flex items-center gap-4 animate-fade-up ${DELAY[i] ?? ""}`}
+-        >
+-          <div className={`w-11 h-11 rounded-lg grid place-items-center ${tone}`}>
+-            <Icon size={20} />
+-          </div>
+-          <div>
+-            <div className="text-2xl font-bold text-slate-900 tabular-nums">{n}</div>
+-            <div className="text-sm text-slate-600">{l}</div>
+-          </div>
+-        </Card>
+-      ))}
++    <section className="page-container">
++      <div className="grid gap-4 sm:grid-cols-3">
++        {STATS.map(({ n, l, icon: Icon, tone }, i) => (
++          <Card key={l} className={`flex items-center gap-4 animate-fade-up ${DELAY[i]}`}>
++            <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${tone}`}>
++              <Icon size={20} />
++            </div>
++            <div>
++              <div className="text-2xl font-bold tabular-nums text-slate-900">{n}</div>
++              <div className="text-sm text-slate-600">{l}</div>
++            </div>
++          </Card>
++        ))}
++      </div>
++    </section>
++
++    {/* ============== MODULES ============== */}
++    <section className="page-container mt-20">
++      <div className="section-head">
++        <h2 className="section-title text-3xl">Explore by module</h2>
++        <p className="mt-3 text-slate-600">
++          Six modules that follow the standard DIP syllabus, from pixels to segmentation.
++        </p>
++      </div>
++
++      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
++        {modules.map((m) => {
++          const count = m.experimentIds.length;
++          return (
++            <Link
++              key={m.id}
++              to={`/modules/${m.id}`}
++              className="card group flex h-full flex-col gap-4 p-5 hover:border-brand-300"
++            >
++              <div className="flex items-start justify-between gap-3">
++                <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${m.color} text-lg font-bold text-white`}>
++                  {m.title.charAt(0)}
++                </div>
++                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
++                  {count > 0 ? `${count} experiment${count === 1 ? "" : "s"}` : "Coming soon"}
++                </span>
++              </div>
++              <div className="flex-1">
++                <h3 className="font-semibold text-slate-900 group-hover:text-brand-700">{m.title}</h3>
++                <p className="mt-1 text-sm leading-relaxed text-slate-600">{m.description}</p>
++              </div>
++              <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-600">
++                Open module <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
++              </span>
++            </Link>
++          );
++        })}
++      </div>
++    </section>
++
++    {/* ============== HOW IT WORKS ============== */}
++    <section className="page-container mt-20">
++      <div className="section-head">
++        <h2 className="section-title text-3xl">Every experiment, same four moves</h2>
++        <p className="mt-3 text-slate-600">
++          Whichever technique you open, you always know where to look.
++        </p>
++      </div>
++
++      <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
++        {STEPS.map(({ icon: Icon, t, d }, i) => (
++          <li key={t}>
++            <Card className="h-full space-y-3">
++              <div className="flex items-center justify-between">
++                <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand-50 text-brand-700">
++                  <Icon size={18} />
++                </div>
++                <span className="font-mono text-sm font-semibold text-slate-400">0{i + 1}</span>
++              </div>
++              <h3 className="font-semibold text-slate-900">{t}</h3>
++              <p className="text-sm leading-relaxed text-slate-600">{d}</p>
++            </Card>
++          </li>
++        ))}
++      </ol>
++    </section>
++
++    {/* ============== FEATURED EXPERIMENTS ============== */}
++    <section className="page-container mt-20">
++      <div className="flex flex-wrap items-end justify-between gap-4">
++        <div>
++          <h2 className="section-title text-3xl">Start with the basics</h2>
++          <p className="mt-2 text-slate-600">The first six experiments, in syllabus order.</p>
++        </div>
++        <Link to="/modules" className="btn-secondary">
++          All experiments <ArrowRight size={16} />
++        </Link>
++      </div>
++      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
++        {experiments.slice(0, 6).map((e) => (
++          <ExperimentCard key={e.id} experiment={e} />
++        ))}
++      </div>
++    </section>
++
++    {/* ============== CTA ============== */}
++    <section className="page-container mt-20">
++      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 to-[#154de1] px-6 py-12 text-center text-white sm:px-12">
++        <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
++        <div aria-hidden className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-emerald-300/20 blur-2xl" />
++        <h2 className="relative text-2xl font-bold tracking-tight sm:text-3xl">
++          Ready to see what a pixel can do?
++        </h2>
++        <p className="relative mx-auto mt-3 max-w-xl text-white/85">
++          Open any experiment, drop in your own image, and start experimenting. No account, no install.
++        </p>
++        <div className="relative mt-7 flex flex-wrap justify-center gap-3">
++          <Link to="/modules" className="btn bg-white font-semibold text-[#154de1] hover:bg-white/90">
++            Browse modules <ArrowRight size={16} />
++          </Link>
++          <a
++            href={REPO_URL}
++            target="_blank"
++            rel="noopener noreferrer"
++            className="btn border border-white/40 text-white hover:bg-white/10"
++          >
++            View source
++          </a>
++        </div>
++      </div>
+     </section>
+   </div>
+-);
+\ No newline at end of file
++);
+diff --git a/src/pages/ModuleDetail.tsx b/src/pages/ModuleDetail.tsx
+index 53604b6..cb50a58 100644
+--- a/src/pages/ModuleDetail.tsx
++++ b/src/pages/ModuleDetail.tsx
+@@ -13,7 +13,7 @@ export const ModuleDetail: React.FC = () => {
+   const exps = getExperimentsByModule(mod.id);
+ 
+   return (
+-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
++    <div className="page-container py-10">
+       <Breadcrumbs
+         items={[
+           { label: "Home", to: "/" },
+diff --git a/src/pages/Modules.tsx b/src/pages/Modules.tsx
+index 8e03b4e..497efbe 100644
+--- a/src/pages/Modules.tsx
++++ b/src/pages/Modules.tsx
+@@ -5,7 +5,7 @@ import { Breadcrumbs } from "../components/common/Breadcrumbs";
+ import { ExperimentCard } from "../components/lab/ExperimentCard";
+ 
+ export const Modules: React.FC = () => (
+-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
++  <div className="page-container py-10">
+     <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Modules" }]} />
+     <h1 className="section-title">All Modules</h1>
+     <p className="text-slate-600 mt-2">
+diff --git a/src/pages/NotFound.tsx b/src/pages/NotFound.tsx
+index 34e595d..8e46f72 100644
+--- a/src/pages/NotFound.tsx
++++ b/src/pages/NotFound.tsx
+@@ -2,9 +2,10 @@ import React from "react";
+ import { Link } from "react-router-dom";
+ 
+ export const NotFound: React.FC = () => (
+-  <div className="max-w-xl mx-auto text-center py-24 px-4">
+-    <h1 className="text-5xl font-bold text-slate-900">404</h1>
++  <div className="mx-auto max-w-xl px-4 py-24 text-center">
++    <p className="font-mono text-sm font-semibold text-brand-600">Error</p>
++    <h1 className="mt-2 text-6xl font-extrabold tracking-tight text-slate-900">404</h1>
+     <p className="mt-3 text-slate-600">That page doesn't exist in Pixel-Lab.</p>
+-    <Link to="/" className="btn-primary mt-6 inline-flex">Back home</Link>
++    <Link to="/" className="btn-primary mt-6">Back home</Link>
+   </div>
+-);
+\ No newline at end of file
++);
+diff --git a/src/types/index.ts b/src/types/index.ts
+index a509258..f995f12 100644
+--- a/src/types/index.ts
++++ b/src/types/index.ts
+@@ -15,4 +15,32 @@ export interface Experiment {
+   thinkAbout: string[];
+   applications: string[];
+   resources: Resource[];
+-}
+\ No newline at end of file
++}
++
++export interface Resource {
++  type: "paper" | "ppt" | "blog" | "video" | "docs";
++  title: string;
++  url: string;
++  source?: string;
++  year?: number | string;
++}
++
++export interface Module {
++  id: string;
++  title: string;
++  description: string;
++  icon: string;
++  /** Tailwind gradient classes, e.g. "from-sky-500 to-blue-600" */
++  color: string;
++  experimentIds: string[];
++}
++
++/** A canvas operation that can be applied by `useImageProcessor`. */
++export interface Operation {
++  id?: string;
++  label?: string;
++  apply: (
++    canvas: HTMLCanvasElement,
++    params: Record<string, any>
++  ) => void | Promise<void>;
++}

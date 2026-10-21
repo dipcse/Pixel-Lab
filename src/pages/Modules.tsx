@@ -5,7 +5,7 @@ import { Breadcrumbs } from "../components/common/Breadcrumbs";
 import { ExperimentCard } from "../components/lab/ExperimentCard";
 
 export const Modules: React.FC = () => (
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div className="page-container py-10">
     <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Modules" }]} />
     <h1 className="section-title">All Modules</h1>
     <p className="text-slate-600 mt-2">

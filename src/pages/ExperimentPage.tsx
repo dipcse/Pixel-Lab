@@ -7,7 +7,7 @@ import {
 
 import { getExperiment } from "../lib/experiments";
 import { getModule } from "../data/modules";
-import { DEFAULT_SAMPLE } from "../lib/constants";
+import { AVAILABLE_SAMPLES, DEFAULT_SAMPLE } from "../lib/constants";
 
 import { Breadcrumbs } from "../components/common/Breadcrumbs";
 import { Card } from "../components/common/Card";
@@ -38,10 +38,13 @@ export const ExperimentPage: React.FC = () => {
   const experiment = experimentId ? getExperiment(experimentId) : undefined;
   if (!experiment) return <Navigate to="/modules" replace />;
   const mod = getModule(experiment.moduleId);
-  const sampleImage = experiment.sampleImage ?? DEFAULT_SAMPLE;
+  const sampleImage =
+    experiment.sampleImage && AVAILABLE_SAMPLES.includes(experiment.sampleImage)
+      ? experiment.sampleImage
+      : DEFAULT_SAMPLE;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="page-container py-10">
       <Breadcrumbs
         items={[
           { label: "Home", to: "/" },
@@ -72,7 +75,7 @@ export const ExperimentPage: React.FC = () => {
       {/* Sticky nav */}
       <nav
         aria-label="Experiment sections"
-        className="sticky top-16 z-30 mt-6 -mx-4 sm:mx-0 px-4 sm:px-0 bg-slate-50/90 backdrop-blur py-2 border-y border-slate-200"
+        className="sticky top-16 z-30 mt-6 -mx-4 sm:mx-0 px-4 sm:px-0 bg-page/90 backdrop-blur py-2 border-y border-slate-200"
       >
         <ul className="flex gap-1 overflow-x-auto text-sm">
           {NAV.map((n) => (
@@ -94,8 +97,8 @@ export const ExperimentPage: React.FC = () => {
           subtitle="Understand what it is, why we need it, and how it works."
           tone="brand"
         >
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-4">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] items-start">
+            <div className="min-w-0 space-y-4">
               {experiment.coreConcept && (
                 <Card>
                   <h3 className="font-semibold text-slate-800 mb-2">Core Concept</h3>

@@ -5,7 +5,7 @@
   "aim": "Install Python, OpenCV, NumPy, Matplotlib, and verify basic image reading, matrix structure, and display methods.",
   "difficulty": "Beginner",
   "estimatedTime": "25 min",
-  "sampleImage": "/samples/lenna.png",
+  "sampleImage": "/samples/lena.png",
 
   "coreConcept": "Digital image processing requires a Python computer vision stack (**OpenCV**, **NumPy**, **Matplotlib**). An image is stored in memory as an $M \\times N$ matrix of pixel intensity values.",
 

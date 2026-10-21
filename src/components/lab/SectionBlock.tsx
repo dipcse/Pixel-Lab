@@ -17,7 +17,7 @@ export const SectionBlock: React.FC<{
   }[tone];
 
   return (
-    <section id={id} className="scroll-mt-24">
+    <section id={id} className="scroll-mt-32">
       <div className="flex items-start gap-3 mb-4">
         <div
           className={`w-10 h-10 rounded-lg border grid place-items-center shrink-0 ${toneCls}`}

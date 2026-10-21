@@ -7,7 +7,7 @@ export const ProcedureSteps: React.FC<{ steps: string[] }> = ({ steps }) => (
     {steps.map((s, i) => (
       <li
         key={i}
-        className="flex gap-3 items-start rounded-lg border border-slate-200 bg-white p-3"
+        className="flex gap-3 items-start rounded-lg border border-slate-200 bg-surface p-3"
       >
         <span className="shrink-0 w-6 h-6 rounded-full bg-brand-100 text-brand-700 grid place-items-center text-xs font-bold">
           {i + 1}

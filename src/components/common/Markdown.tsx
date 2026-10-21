@@ -1,52 +1,9 @@
 import React from "react";
-import { renderMath, inlineMath } from "../../lib/math";
+import { renderMath } from "../../lib/math";
 
 /* =========================================================================
  * Tiny inline renderer: **bold**, *italic*, `code`, $math$
  * ========================================================================= */
-const MATH_MAP: Array<[RegExp, string]> = [
-  // Greek letters
-  [/\\alpha\b/g, "α"], [/\\beta\b/g, "β"], [/\\gamma\b/g, "γ"],
-  [/\\delta\b/g, "δ"], [/\\epsilon\b/g, "ε"], [/\\theta\b/g, "θ"],
-  [/\\lambda\b/g, "λ"], [/\\mu\b/g, "μ"], [/\\nu\b/g, "ν"],
-  [/\\pi\b/g, "π"], [/\\rho\b/g, "ρ"], [/\\sigma\b/g, "σ"],
-  [/\\tau\b/g, "τ"], [/\\phi\b/g, "φ"], [/\\omega\b/g, "ω"],
-  [/\\Delta\b/g, "Δ"], [/\\Sigma\b/g, "Σ"], [/\\Omega\b/g, "Ω"],
-  [/\\sigma_B\b/g, "σ_B"],
-  // Operators
-  [/\\ominus\b/g, "⊖"], [/\\oplus\b/g, "⊕"], [/\\circ\b/g, "∘"],
-  [/\\bullet\b/g, "•"], [/\\cdot\b/g, "·"], [/\\times\b/g, "×"],
-  [/\\div\b/g, "÷"], [/\\pm\b/g, "±"], [/\\mp\b/g, "∓"],
-  [/\\sum\b/g, "∑"], [/\\prod\b/g, "∏"], [/\\int\b/g, "∫"],
-  [/\\partial\b/g, "∂"], [/\\nabla\b/g, "∇"],
-  [/\\in\b/g, "∈"], [/\\notin\b/g, "∉"], [/\\subset(eq)?\b/g, "⊆"],
-  [/\\supset(eq)?\b/g, "⊇"], [/\\cup\b/g, "∪"], [/\\cap\b/g, "∩"],
-  [/\\land\b/g, "∧"], [/\\lor\b/g, "∨"], [/\\neg\b/g, "¬"],
-  [/\\le(q)?\b/g, "≤"], [/\\ge(q)?\b/g, "≥"], [/\\neq\b/g, "≠"],
-  [/\\approx\b/g, "≈"], [/\\to\b/g, "→"], [/\\rightarrow\b/g, "→"],
-  [/\\leftarrow\b/g, "←"], [/\\Rightarrow\b/g, "⇒"], [/\\infty\b/g, "∞"],
-  [/\\sqrt\b/g, "√"], [/\\overline\b/g, ""], [/\\hat\{B\}/g, "B̂"],
-  [/\\hat\{f\}/g, "f̂"], [/\\hat\b/g, "^"],
-  // Delimiters
-  [/\\left\(/g, "("], [/\\right\)/g, ")"],
-  [/\\left\[/g, "["], [/\\right\]/g, "]"],
-  [/\\left\\\{/g, "{"], [/\\right\\\}/g, "}"],
-  [/\\\{/g, "{"], [/\\\}/g, "}"],
-  [/\\mid\b/g, "|"],
-  // Text commands
-  [/\\text\{([^}]*)\}/g, "$1"],
-  [/\\mathrm\{([^}]*)\}/g, "$1"],
-  [/\\quad\b/g, "  "], [/\\,?\b/g, " "],
-  // Cleanup
-  [/\\/g, ""],
-];
-
-// function renderMath(expr: string): string {
-//   let out = expr;
-//   for (const [re, rep] of MATH_MAP) out = out.replace(re, rep);
-//   return out;
-// }
-
 function renderInline(text: string, key: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
   // Order matters: $$...$$ before $...$, then bold/italic/code

@@ -3,7 +3,7 @@ import { Card } from "../components/common/Card";
 import { ImageCanvas } from "../components/lab/ImageCanvas";
 import { ImageUploader } from "../components/lab/ImageUploader";
 import { LabSlider } from "../components/lab/LabSlider";
-import { LabShell } from "./LabShell";
+import { LabShell, StageGrid } from "./LabShell";
 import { useImageProcessor } from "../hooks/useImageProcessor";
 import {
   clahe,
@@ -42,7 +42,7 @@ export const HistLab: React.FC<LabProps> = ({ sampleImage }) => {
 
     if (origHistRef.current && workHistRef.current) {
       drawHistogram(orig, origHistRef.current, "#94a3b8");
-      drawHistogram(work, workHistRef.current, "#1c62f5");
+      drawHistogram(work, workHistRef.current, "#3382ff");
     }
   }, [mode, clipLimit, tiles, sourceLoaded, originalRef, workingRef]);
 
@@ -108,12 +108,12 @@ export const HistLab: React.FC<LabProps> = ({ sampleImage }) => {
       }
     >
       <Card className="space-y-4">
-        <div className="grid sm:grid-cols-2 gap-4">
+        <StageGrid>
           <ImageCanvas canvasRef={originalRef} label="Original" />
           <ImageCanvas canvasRef={workingRef} label="Equalized" />
-        </div>
-        <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-          <div>
+        </StageGrid>
+        <StageGrid className="pt-4 border-t border-slate-200">
+          <div className="min-w-0">
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
               Original histogram
             </div>
@@ -121,10 +121,10 @@ export const HistLab: React.FC<LabProps> = ({ sampleImage }) => {
               ref={origHistRef}
               width={340}
               height={120}
-              className="w-full rounded-lg border border-slate-200"
+              className="w-full rounded-lg border border-slate-200 bg-surface"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
               Equalized histogram
             </div>
@@ -132,10 +132,10 @@ export const HistLab: React.FC<LabProps> = ({ sampleImage }) => {
               ref={workHistRef}
               width={340}
               height={120}
-              className="w-full rounded-lg border border-slate-200"
+              className="w-full rounded-lg border border-slate-200 bg-surface"
             />
           </div>
-        </div>
+        </StageGrid>
       </Card>
     </LabShell>
   );

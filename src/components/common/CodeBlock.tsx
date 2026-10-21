@@ -12,8 +12,8 @@ export const CodeBlock: React.FC<{ code: string; language?: string }> = ({
     setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <div className="relative rounded-lg overflow-hidden border border-slate-800 bg-slate-900">
-      <div className="flex items-center justify-between px-3 py-2 bg-slate-800 text-slate-300 text-xs">
+    <div className="relative rounded-lg overflow-hidden border border-code-line bg-code">
+      <div className="flex items-center justify-between px-3 py-2 bg-code-bar text-[#cbd5e1] text-xs">
         <span className="font-mono">{language}</span>
         <button
           onClick={copy}
@@ -24,7 +24,7 @@ export const CodeBlock: React.FC<{ code: string; language?: string }> = ({
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="p-4 text-sm text-slate-100 overflow-x-auto">
+      <pre className="p-4 text-[13px] leading-relaxed font-mono text-[#f1f5f9] overflow-x-auto">
         <code>{code}</code>
       </pre>
     </div>

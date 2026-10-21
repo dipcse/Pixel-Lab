@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Card } from "../components/common/Card";
 import { ImageUploader } from "../components/lab/ImageUploader";
-import { LabShell } from "./LabShell";
+import { ImageCanvas } from "../components/lab/ImageCanvas";
+import { LabShell, StageGrid } from "./LabShell";
 import { useImageProcessor } from "../hooks/useImageProcessor";
 import {
   distanceTransform,
@@ -31,14 +32,14 @@ export const PixRelLab: React.FC<LabProps> = ({ sampleImage }) => {
   useEffect(() => {
     const orig = originalRef.current;
     const work = workingRef.current;
-    if (!orig || !work) return;
+    if (!work) return;
 
     if (useGrid && gridRef.current) {
       // Copy grid to working, threshold to binary, distance-transform
       drawToCanvas(gridRef.current, work);
       toBinary(work, 127);
       distanceTransform(work, metric);
-    } else if (sourceLoaded) {
+    } else if (orig && sourceLoaded) {
       drawToCanvas(orig, work);
       toBinary(work, 127);
       distanceTransform(work, metric);
@@ -113,24 +114,14 @@ export const PixRelLab: React.FC<LabProps> = ({ sampleImage }) => {
       }
     >
       <Card className="space-y-4">
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Binary source
-            </div>
-            <div className="bg-slate-100 border border-slate-200 rounded-lg p-2 grid place-items-center min-h-[300px]">
-              <canvas ref={gridRef} className="max-w-full max-h-[300px] rounded" />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Distance transform ({metric})
-            </div>
-            <div className="bg-slate-100 border border-slate-200 rounded-lg p-2 grid place-items-center min-h-[300px]">
-              <canvas ref={workingRef} className="max-w-full max-h-[300px] rounded" />
-            </div>
-          </div>
-        </div>
+        <StageGrid>
+          <ImageCanvas
+            key={useGrid ? "grid" : "image"}
+            canvasRef={useGrid ? gridRef : originalRef}
+            label={useGrid ? "Binary source" : "Source image"}
+          />
+          <ImageCanvas canvasRef={workingRef} label={`Distance transform (${metric})`} />
+        </StageGrid>
         <p className="text-xs text-slate-500">
           Bright regions = farther from the source pixel. Each metric produces a
           distinct equidistant contour.

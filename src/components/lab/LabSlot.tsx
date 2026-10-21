@@ -1,5 +1,5 @@
 import React from "react";
-import { labRegistry, type LabProps } from "../../experiments/registry";
+import { labRegistry } from "../../experiments/registry";
 import { FlaskConical } from "lucide-react";
 
 export const LabSlot: React.FC<{

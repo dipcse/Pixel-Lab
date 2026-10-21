@@ -12,299 +12,238 @@ import {
   Waves,
   Layers,
   Scissors,
+  SlidersHorizontal,
+  Code2,
+  FileDown,
 } from "lucide-react";
-import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from "../lib/constants";
+import { APP_DESCRIPTION, REPO_URL } from "../lib/constants";
 import { modules } from "../data/modules";
 import { experiments } from "../lib/experiments";
 import { Card } from "../components/common/Card";
+import { ExperimentCard } from "../components/lab/ExperimentCard";
+import { useTheme, type Theme } from "../hooks/useTheme";
 
-/* ------------------------------------------------------------------
- * Fixed delay class map — every class name is a literal string so
- * Tailwind's scanner keeps them all in the build.
- * ---------------------------------------------------------------- */
 const DELAY = [
-  "delay-100",
-  "delay-200",
-  "delay-300",
-  "delay-400",
-  "delay-500",
-  "delay-600",
-  "delay-700",
+  "delay-100", "delay-200", "delay-300", "delay-400", "delay-500", "delay-600", "delay-700",
 ] as const;
 
 /* ==================================================================
- * Hero visual — a looping, light-themed image-processing animation.
- * No dark frame: background stays transparent; only strokes drawn.
+ * Hero visual — a looping image-processing animation.
+ * Every stage is rendered ONCE per theme; the loop only cross-fades,
+ * so it stays cheap even on low-end laptops.
  * ================================================================== */
+const SIZE = 340;
+
+const PALETTE: Record<Theme, {
+  ring: string; ringMajor: string; dot: string; edge: [number, number, number];
+  pillFill: string; pillStroke: string; pillText: string;
+}> = {
+  light: {
+    ring: "rgba(148, 163, 184, 0.55)",
+    ringMajor: "rgba(28, 98, 245, 0.85)",
+    dot: "rgba(28, 98, 245, 0.9)",
+    edge: [28, 98, 245],
+    pillFill: "rgba(255, 255, 255, 0.94)",
+    pillStroke: "rgba(226, 232, 240, 1)",
+    pillText: "#1c62f5",
+  },
+  dark: {
+    ring: "rgba(148, 163, 184, 0.40)",
+    ringMajor: "rgba(89, 165, 255, 0.9)",
+    dot: "rgba(89, 165, 255, 0.95)",
+    edge: [89, 165, 255],
+    pillFill: "rgba(18, 26, 46, 0.94)",
+    pillStroke: "rgba(51, 65, 85, 1)",
+    pillText: "#8ec6ff",
+  },
+};
+
+const LABELS = ["Source", "Downsampled", "Quantized", "Edges", "Rotate 90°"];
+
+function makeCanvas() {
+  const c = document.createElement("canvas");
+  c.width = SIZE;
+  c.height = SIZE;
+  return c;
+}
+
+function buildStages(theme: Theme): HTMLCanvasElement[] {
+  const p = PALETTE[theme];
+
+  // 0 — source pattern (transparent background)
+  const src = makeCanvas();
+  const s = src.getContext("2d")!;
+  const cx = SIZE / 2;
+  for (let r = 30; r <= SIZE / 2 - 24; r += 22) {
+    s.beginPath();
+    s.arc(cx, cx, r, 0, Math.PI * 2);
+    s.strokeStyle = r % 66 === 0 ? p.ringMajor : p.ring;
+    s.lineWidth = r % 66 === 0 ? 4 : 2;
+    s.stroke();
+  }
+  s.beginPath();
+  s.arc(cx, cx, 8, 0, Math.PI * 2);
+  s.fillStyle = p.dot;
+  s.fill();
+  const square = (x: number, y: number, color: string) => {
+    s.fillStyle = color;
+    s.beginPath();
+    s.roundRect(x - 14, y - 14, 28, 28, 6);
+    s.fill();
+  };
+  square(SIZE * 0.22, SIZE * 0.22, "rgba(251, 191, 36, 0.92)");
+  square(SIZE * 0.78, SIZE * 0.78, "rgba(16, 185, 129, 0.92)");
+
+  // 1 — downsampled (nearest-neighbour blow-up of a 1/6 copy)
+  const down = makeCanvas();
+  {
+    const small = document.createElement("canvas");
+    small.width = small.height = Math.floor(SIZE / 6);
+    const sm = small.getContext("2d")!;
+    sm.imageSmoothingEnabled = false;
+    sm.drawImage(src, 0, 0, small.width, small.height);
+    const d = down.getContext("2d")!;
+    d.imageSmoothingEnabled = false;
+    d.drawImage(small, 0, 0, SIZE, SIZE);
+  }
+
+  // 2 — quantized
+  const quant = makeCanvas();
+  {
+    const q = quant.getContext("2d")!;
+    q.drawImage(src, 0, 0);
+    const img = q.getImageData(0, 0, SIZE, SIZE);
+    const d = img.data;
+    const step = 96;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      d[i]     = Math.floor(d[i] / step) * step + step / 2;
+      d[i + 1] = Math.floor(d[i + 1] / step) * step + step / 2;
+      d[i + 2] = Math.floor(d[i + 2] / step) * step + step / 2;
+    }
+    q.putImageData(img, 0, 0);
+  }
+
+  // 3 — Sobel edges on the alpha-weighted luminance
+  const edges = makeCanvas();
+  {
+    const img = s.getImageData(0, 0, SIZE, SIZE).data;
+    const gray = new Float32Array(SIZE * SIZE);
+    for (let i = 0, j = 0; i < img.length; i += 4, j++) {
+      gray[j] = img[i + 3]; // stroke coverage (alpha) is the signal on a transparent canvas
+    }
+    const out = new ImageData(SIZE, SIZE);
+    const o = out.data;
+    for (let y = 1; y < SIZE - 1; y++) {
+      for (let x = 1; x < SIZE - 1; x++) {
+        const i = y * SIZE + x;
+        const gx =
+          -gray[i - SIZE - 1] - 2 * gray[i - 1] - gray[i + SIZE - 1] +
+           gray[i - SIZE + 1] + 2 * gray[i + 1] + gray[i + SIZE + 1];
+        const gy =
+          -gray[i - SIZE - 1] - 2 * gray[i - SIZE] - gray[i - SIZE + 1] +
+           gray[i + SIZE - 1] + 2 * gray[i + SIZE] + gray[i + SIZE + 1];
+        const mag = Math.min(255, Math.hypot(gx, gy) * 1.5);
+        const k = i * 4;
+        o[k] = p.edge[0]; o[k + 1] = p.edge[1]; o[k + 2] = p.edge[2];
+        o[k + 3] = mag;
+      }
+    }
+    edges.getContext("2d")!.putImageData(out, 0, 0);
+  }
+
+  // 4 — rotated 90°
+  const rot = makeCanvas();
+  {
+    const r = rot.getContext("2d")!;
+    r.translate(SIZE / 2, SIZE / 2);
+    r.rotate(Math.PI / 2);
+    r.translate(-SIZE / 2, -SIZE / 2);
+    r.drawImage(src, 0, 0);
+  }
+
+  return [src, down, quant, edges, rot];
+}
+
 const HeroCanvas: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { theme } = useTheme();
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
 
-    const size = 340;
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = size * dpr;
-    canvas.height = size * dpr;
-    canvas.style.width = `${size}px`;
-    canvas.style.height = `${size}px`;
-    ctx.scale(dpr, dpr);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = SIZE * dpr;
+    canvas.height = SIZE * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // -------- Build the pristine source pattern (light theme) --------
-    const src = document.createElement("canvas");
-    src.width = size;
-    src.height = size;
-    const sctx = src.getContext("2d")!;
+    const stages = buildStages(theme);
+    const pal = PALETTE[theme];
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Transparent background — let the section's gradient show through
-    sctx.clearRect(0, 0, size, size);
-
-    const cx = size / 2;
-    const cy = size / 2;
-
-    // Concentric rings — brand blue fading out
-    for (let r = 30; r <= size / 2 - 24; r += 22) {
-      sctx.beginPath();
-      sctx.arc(cx, cy, r, 0, Math.PI * 2);
-      sctx.strokeStyle =
-        r % 66 === 0
-          ? "rgba(28, 98, 245, 0.85)"
-          : "rgba(148, 163, 184, 0.55)";
-      sctx.lineWidth = r % 66 === 0 ? 4 : 2;
-      sctx.stroke();
-    }
-
-    // A soft center dot
-    sctx.beginPath();
-    sctx.arc(cx, cy, 8, 0, Math.PI * 2);
-    sctx.fillStyle = "rgba(28, 98, 245, 0.9)";
-    sctx.fill();
-
-    // Accent squares at diagonals (amber + emerald)
-    const square = (x: number, y: number, color: string) => {
-      sctx.fillStyle = color;
-      sctx.beginPath();
-      const r = 14;
-      const rad = 6;
-      sctx.moveTo(x - r + rad, y - r);
-      sctx.arcTo(x + r, y - r, x + r, y + r, rad);
-      sctx.arcTo(x + r, y + r, x - r, y + r, rad);
-      sctx.arcTo(x - r, y + r, x - r, y - r, rad);
-      sctx.arcTo(x - r, y - r, x + r, y - r, rad);
-      sctx.closePath();
-      sctx.fill();
-    };
-    square(size * 0.22, size * 0.22, "rgba(251, 191, 36, 0.9)");
-    square(size * 0.78, size * 0.78, "rgba(16, 185, 129, 0.9)");
-
-    // -------- Animation loop --------
-    let t = 0;
-    let raf = 0;
-
-    // Helper: process a source canvas into a downsampled canvas
-    const downsample = (source: HTMLCanvasElement, factor: number) => {
-      const small = document.createElement("canvas");
-      small.width = Math.max(1, Math.floor(size / factor));
-      small.height = Math.max(1, Math.floor(size / factor));
-      const smctx = small.getContext("2d")!;
-      smctx.imageSmoothingEnabled = false;
-      smctx.drawImage(source, 0, 0, small.width, small.height);
-      return small;
-    };
-
-    // Helper: quantize a canvas in place, preserving alpha
-    const quantizeInPlace = (target: HTMLCanvasElement, step: number) => {
-      const tctx = target.getContext("2d")!;
-      const img = tctx.getImageData(0, 0, target.width, target.height);
-      const p = img.data;
-      for (let i = 0; i < p.length; i += 4) {
-        if (p[i + 3] === 0) continue; // skip fully transparent pixels
-        p[i]     = Math.floor(p[i] / step) * step + step / 2;
-        p[i + 1] = Math.floor(p[i + 1] / step) * step + step / 2;
-        p[i + 2] = Math.floor(p[i + 2] / step) * step + step / 2;
-      }
-      tctx.putImageData(img, 0, 0);
-    };
-
-    // Helper: sobel-style edge detection on the alpha channel — keeps bg transparent
-    const edgesOnly = (source: HTMLCanvasElement) => {
-      const sctx2 = source.getContext("2d")!;
-      const img = sctx2.getImageData(0, 0, source.width, source.height);
-      const p = img.data;
-      const W = source.width;
-      const H = source.height;
-
-      const gray = new Float32Array(W * H);
-      const alpha = new Uint8Array(W * H);
-      for (let i = 0, j = 0; i < p.length; i += 4, j++) {
-        gray[j] =
-          0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
-        alpha[j] = p[i + 3];
-      }
-
-      const out = new ImageData(W, H);
-      const op = out.data;
-      for (let y = 1; y < H - 1; y++) {
-        for (let x = 1; x < W - 1; x++) {
-          const idx = y * W + x;
-          if (alpha[idx] === 0) continue;
-          const gx =
-            -gray[idx - W - 1] - 2 * gray[idx - 1] - gray[idx + W - 1] +
-            gray[idx - W + 1] + 2 * gray[idx + 1] + gray[idx + W + 1];
-          const gy =
-            -gray[idx - W - 1] - 2 * gray[idx - W] - gray[idx - W + 1] +
-            gray[idx + W - 1] + 2 * gray[idx + W] + gray[idx + W + 1];
-          const mag = Math.min(255, Math.sqrt(gx * gx + gy * gy));
-          const o = idx * 4;
-          op[o] = 28;
-          op[o + 1] = 98;
-          op[o + 2] = 245;
-          op[o + 3] = Math.min(255, mag * 1.5);
-        }
-      }
-      const outCanvas = document.createElement("canvas");
-      outCanvas.width = W;
-      outCanvas.height = H;
-      outCanvas.getContext("2d")!.putImageData(out, 0, 0);
-      return outCanvas;
-    };
-
-    const draw = () => {
-      t += 0.006;
-      // 6 stages, 1.3 s each → smooth cross-fade
-      const STAGES = 6;
-      const raw = (t * 1.3) % STAGES;
-      const stage = Math.floor(raw);
-      const blend = raw - stage; // 0..1 fade into next stage
-
-      // Compute the "current" and "next" rendered canvases
-      const renderStage = (idx: number): HTMLCanvasElement => {
-        switch (idx % STAGES) {
-          case 0: {
-            // Source
-            return src;
-          }
-          case 1: {
-            // Downsampled
-            const c = document.createElement("canvas");
-            c.width = size;
-            c.height = size;
-            const small = downsample(src, 6);
-            const cctx = c.getContext("2d")!;
-            cctx.imageSmoothingEnabled = false;
-            cctx.drawImage(small, 0, 0, size, size);
-            cctx.imageSmoothingEnabled = true;
-            return c;
-          }
-          case 2: {
-            // Quantized
-            const c = document.createElement("canvas");
-            c.width = size;
-            c.height = size;
-            c.getContext("2d")!.drawImage(src, 0, 0);
-            quantizeInPlace(c, 96);
-            return c;
-          }
-          case 3: {
-            // Edges
-            return edgesOnly(src);
-          }
-          case 4: {
-            // Rotated 90°
-            const c = document.createElement("canvas");
-            c.width = size;
-            c.height = size;
-            const cctx = c.getContext("2d")!;
-            cctx.translate(size / 2, size / 2);
-            cctx.rotate(Math.PI / 2);
-            cctx.translate(-size / 2, -size / 2);
-            cctx.drawImage(src, 0, 0);
-            return c;
-          }
-          case 5:
-          default: {
-            // Source again (close the loop smoothly)
-            return src;
-          }
-        }
-      };
-
-      const a = renderStage(stage);
-      const b = renderStage(stage + 1);
-
-      // Crossfade
-      ctx.clearRect(0, 0, size, size);
-      ctx.globalAlpha = 1;
-      ctx.drawImage(a, 0, 0, size, size);
-      ctx.globalAlpha = blend;
-      ctx.drawImage(b, 0, 0, size, size);
-      ctx.globalAlpha = 1;
-
-      // Phase label at bottom-center — light pill, dark text
-      const labels = [
-        "Source",
-        "Downsampled",
-        "Quantized",
-        "Edges",
-        "Rotate 90°",
-        "Source",
-      ];
-      const label = labels[stage] ?? labels[0];
-      const lw = ctx.measureText(label).width + 24;
-      ctx.font =
-        "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
-      const textW = ctx.measureText(label).width;
-      const pillW = textW + 24;
-      const pillH = 22;
-      const px = (size - pillW) / 2;
-      const py = size - 34;
-
-      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-      ctx.strokeStyle = "rgba(226, 232, 240, 1)";
+    const drawPill = (label: string) => {
+      ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const w = ctx.measureText(label).width + 24;
+      const h = 22;
+      const x = (SIZE - w) / 2;
+      const y = SIZE - 34;
+      ctx.fillStyle = pal.pillFill;
+      ctx.strokeStyle = pal.pillStroke;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(px, py, pillW, pillH, 999);
+      ctx.roundRect(x, y, w, h, 999);
       ctx.fill();
       ctx.stroke();
-
-      ctx.fillStyle = "#1c62f5";
-      ctx.font =
-        "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = pal.pillText;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(label, size / 2, py + pillH / 2);
-
-      void lw;
-
-      raf = requestAnimationFrame(draw);
+      ctx.fillText(label, SIZE / 2, y + h / 2);
     };
 
-    raf = requestAnimationFrame(draw);
+    const frame = (raw: number) => {
+      const n = stages.length;
+      const idx = Math.floor(raw) % n;
+      const blend = raw - Math.floor(raw);
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(stages[idx], 0, 0);
+      ctx.globalAlpha = blend;
+      ctx.drawImage(stages[(idx + 1) % n], 0, 0);
+      ctx.globalAlpha = 1;
+      drawPill(LABELS[idx]);
+    };
+
+    if (reduce) {
+      frame(0);
+      return;
+    }
+
+    let raf = 0;
+    const start = performance.now();
+    const SECONDS_PER_STAGE = 1.6;
+    const loop = (now: number) => {
+      frame(Math.max(0, now - start) / 1000 / SECONDS_PER_STAGE);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [theme]);
 
   return (
-    <div className="relative">
-      {/* Soft glow behind the animation */}
-      <div className="absolute inset-4 rounded-full bg-gradient-to-br from-brand-400/40 via-violet-400/25 to-emerald-400/30 blur-3xl" />
-
-      {/* Floating decorative orbits (purely decorative, no canvas) */}
-      <div className="absolute inset-0 rounded-full border border-brand-200/60 animate-float-slow" />
-      <div className="absolute inset-8 rounded-full border border-emerald-200/50 animate-float-med" />
-
-      {/* Actual animation canvas — transparent bg */}
-      <div className="relative">
-        <canvas ref={canvasRef} className="block mx-auto" />
-      </div>
-    </div>
+    <canvas
+      ref={canvasRef}
+      role="img"
+      aria-label="Animation of an image being downsampled, quantized, edge-detected and rotated"
+      className="absolute inset-0 h-full w-full"
+    />
   );
 };
 
 /* ==================================================================
- * Floating chip
+ * Floating chip — positioned relative to the square stage, so it stays
+ * attached to the animation at every screen width.
  * ================================================================== */
 const Chip: React.FC<{
   icon: React.ElementType;
@@ -314,7 +253,7 @@ const Chip: React.FC<{
   delay?: string;
 }> = ({ icon: Icon, label, position, float, delay = "" }) => (
   <div
-    className={`absolute hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs font-medium text-slate-700 ${position} ${float} ${delay}`}
+    className={`absolute hidden items-center gap-1.5 rounded-full border border-slate-200 bg-surface px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm sm:flex ${position} ${float} ${delay}`}
   >
     <Icon size={12} className="text-brand-600" />
     {label}
@@ -324,48 +263,58 @@ const Chip: React.FC<{
 /* ==================================================================
  * Page
  * ================================================================== */
+const STATS = [
+  { n: modules.length, l: "Modules", icon: FlaskConical, tone: "text-brand-600 bg-brand-50" },
+  { n: experiments.length, l: "Experiments", icon: BookOpen, tone: "text-violet-600 bg-violet-50" },
+  { n: "PDF", l: "Downloadable lab reports", icon: Download, tone: "text-emerald-600 bg-emerald-50" },
+];
+
+const STEPS = [
+  { icon: BookOpen, t: "Read the idea", d: "A short theory section with the formula and the intuition behind it." },
+  { icon: SlidersHorizontal, t: "Play with it", d: "Move sliders and watch the before/after canvases update instantly." },
+  { icon: Code2, t: "Reproduce it", d: "Copy the OpenCV / NumPy reference code and run it on your machine." },
+  { icon: FileDown, t: "Take it with you", d: "Download the whole experiment as a printable PDF lab report." },
+];
+
 export const Home: React.FC = () => (
   <div>
     {/* ============== HERO ============== */}
-    <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white">
+    <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 to-page">
       <div
-        className="absolute inset-0 opacity-[0.35] pointer-events-none"
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-40"
         style={{
           backgroundImage:
-            "linear-gradient(#cbd5e1 1px, transparent 1px), linear-gradient(90deg, #cbd5e1 1px, transparent 1px)",
+            "linear-gradient(var(--color-slate-300) 1px, transparent 1px), linear-gradient(90deg, var(--color-slate-300) 1px, transparent 1px)",
           backgroundSize: "32px 32px",
-          maskImage:
-            "radial-gradient(ellipse at center, black 30%, transparent 75%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+          maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
         }}
       />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left: text */}
-          <div>
-            <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase text-brand-700 bg-brand-100 px-3 py-1 rounded-full animate-fade-up">
-              <Sparkles size={14} /> Interactive Learning · No setup required
+      <div className="page-container relative py-14 sm:py-20 lg:py-24">
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          {/* Text */}
+          <div className="text-center lg:text-left">
+            <span className="eyebrow animate-fade-up">
+              <Sparkles size={14} /> Interactive learning · No setup
             </span>
 
-            <h1 className="mt-5 text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 animate-fade-up delay-100">
-              <span className="inline-block">Learn</span>{" "}
-              <span className="relative inline-block">
-                <span className="bg-gradient-to-r from-brand-600 via-violet-600 to-emerald-500 bg-clip-text text-transparent animate-gradient">
-                  Digital Image Processing
-                </span>
-              </span>{" "}
-              <span className="block mt-1 text-slate-700 text-2xl sm:text-4xl font-semibold">
+            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl animate-fade-up delay-100">
+              Learn{" "}
+              <span className="animate-gradient bg-gradient-to-r from-brand-600 via-violet-600 to-emerald-500 bg-clip-text text-transparent">
+                Digital Image Processing
+              </span>
+              <span className="mt-2 block text-2xl font-semibold text-slate-700 sm:text-4xl">
                 by doing.
               </span>
             </h1>
 
-            <p className="mt-5 max-w-2xl text-slate-600 animate-fade-up delay-200">
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0 animate-fade-up delay-200">
               {APP_DESCRIPTION}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3 animate-fade-up delay-300">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start animate-fade-up delay-300">
               <Link to="/modules" className="btn-primary">
                 Start exploring <ArrowRight size={16} />
               </Link>
@@ -374,86 +323,166 @@ export const Home: React.FC = () => (
               </Link>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 animate-fade-in delay-500">
-              <span className="inline-flex items-center gap-2">
-                <span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-500 pulse-dot" />
-                <span>{experiments.length} experiments live</span>
-              </span>
-              <span>{modules.length} modules</span>
-              <span>Browser-based · no install</span>
-            </div>
+            <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500 lg:justify-start animate-fade-in delay-500">
+              <li className="inline-flex items-center gap-2">
+                <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-emerald-500 text-emerald-500" />
+                {experiments.length} experiments live
+              </li>
+              <li>{modules.length} modules</li>
+              <li>Runs in your browser</li>
+            </ul>
           </div>
 
-          {/* Right: animated canvas */}
-          <div className="relative flex justify-center lg:justify-end animate-fade-up delay-300">
-            <HeroCanvas />
+          {/* Animated stage */}
+          <div className="flex justify-center lg:justify-end animate-fade-up delay-300">
+            <div className="relative aspect-square w-full max-w-[22rem] sm:max-w-[26rem]">
+              {/* soft glow + orbits, all clipped to the stage */}
+              <div className="absolute inset-4 rounded-full bg-gradient-to-br from-brand-400/40 via-violet-400/25 to-emerald-400/30 blur-3xl" />
+              <div className="absolute inset-0 rounded-full border border-brand-200/70 animate-float-slow" />
+              <div className="absolute inset-8 rounded-full border border-emerald-200/60 animate-float-med" />
 
-            <Chip
-              icon={Binary}
-              label="Quantize"
-              position="-top-2 left-6"
-              float="animate-float-slow"
-            />
-            <Chip
-              icon={Waves}
-              label="Sobel"
-              position="top-1/3 -right-2"
-              float="animate-float-med"
-              delay="delay-200"
-            />
-            <Chip
-              icon={Palette}
-              label="HSV"
-              position="top-4 -left-4"
-              float="animate-float-slow"
-              delay="delay-300"
-            />
-            <Chip
-              icon={Layers}
-              label="Morphology"
-              position="top-2/3 -left-2"
-              float="animate-float-med"
-              delay="delay-400"
-            />
-            <Chip
-              icon={Scissors}
-              label="Segment"
-              position="bottom-4 right-2"
-              float="animate-float-slow"
-              delay="delay-500"
-            />
-            <Chip
-              icon={Cpu}
-              label="OpenCV ready"
-              position="-top-3 right-12"
-              float="animate-float-med"
-              delay="delay-700"
-            />
+              <div className="absolute inset-6 sm:inset-8">
+                <HeroCanvas />
+              </div>
+
+              <Chip icon={Binary}   label="Quantize"     position="left-0 top-6"      float="animate-float-slow" />
+              <Chip icon={Cpu}      label="OpenCV ready" position="right-0 top-2"     float="animate-float-med"  delay="delay-700" />
+              <Chip icon={Palette}  label="HSV"          position="-left-2 top-[42%]" float="animate-float-slow" delay="delay-300" />
+              <Chip icon={Waves}    label="Sobel"        position="-right-2 top-[48%]" float="animate-float-med" delay="delay-200" />
+              <Chip icon={Layers}   label="Morphology"   position="bottom-14 left-0"  float="animate-float-med"  delay="delay-400" />
+              <Chip icon={Scissors} label="Segment"      position="bottom-6 right-2"  float="animate-float-slow" delay="delay-500" />
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     {/* ============== STATS ============== */}
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-3 gap-4 -mt-4">
-      {[
-        { n: modules.length, l: "Modules", icon: FlaskConical, tone: "text-brand-600 bg-brand-50" },
-        { n: experiments.length, l: "Experiments", icon: BookOpen, tone: "text-violet-600 bg-violet-50" },
-        { n: "PDF", l: "Downloadable reports", icon: Download, tone: "text-emerald-600 bg-emerald-50" },
-      ].map(({ n, l, icon: Icon, tone }, i) => (
-        <Card
-          key={l}
-          className={`flex items-center gap-4 animate-fade-up ${DELAY[i] ?? ""}`}
-        >
-          <div className={`w-11 h-11 rounded-lg grid place-items-center ${tone}`}>
-            <Icon size={20} />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-slate-900 tabular-nums">{n}</div>
-            <div className="text-sm text-slate-600">{l}</div>
-          </div>
-        </Card>
-      ))}
+    <section className="page-container">
+      <div className="grid gap-4 sm:grid-cols-3">
+        {STATS.map(({ n, l, icon: Icon, tone }, i) => (
+          <Card key={l} className={`flex items-center gap-4 animate-fade-up ${DELAY[i]}`}>
+            <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${tone}`}>
+              <Icon size={20} />
+            </div>
+            <div>
+              <div className="text-2xl font-bold tabular-nums text-slate-900">{n}</div>
+              <div className="text-sm text-slate-600">{l}</div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </section>
+
+    {/* ============== MODULES ============== */}
+    <section className="page-container mt-20">
+      <div className="section-head">
+        <h2 className="section-title text-3xl">Explore by module</h2>
+        <p className="mt-3 text-slate-600">
+          Six modules that follow the standard DIP syllabus, from pixels to segmentation.
+        </p>
+      </div>
+
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {modules.map((m) => {
+          const count = m.experimentIds.length;
+          return (
+            <Link
+              key={m.id}
+              to={`/modules/${m.id}`}
+              className="card group flex h-full flex-col gap-4 p-5 hover:border-brand-300"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${m.color} text-lg font-bold text-white`}>
+                  {m.title.charAt(0)}
+                </div>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                  {count > 0 ? `${count} experiment${count === 1 ? "" : "s"}` : "Coming soon"}
+                </span>
+              </div>
+              <div className="flex-1">
+                <h3 className="font-semibold text-slate-900 group-hover:text-brand-700">{m.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">{m.description}</p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-600">
+                Open module <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+
+    {/* ============== HOW IT WORKS ============== */}
+    <section className="page-container mt-20">
+      <div className="section-head">
+        <h2 className="section-title text-3xl">Every experiment, same four moves</h2>
+        <p className="mt-3 text-slate-600">
+          Whichever technique you open, you always know where to look.
+        </p>
+      </div>
+
+      <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {STEPS.map(({ icon: Icon, t, d }, i) => (
+          <li key={t}>
+            <Card className="h-full space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand-50 text-brand-700">
+                  <Icon size={18} />
+                </div>
+                <span className="font-mono text-sm font-semibold text-slate-400">0{i + 1}</span>
+              </div>
+              <h3 className="font-semibold text-slate-900">{t}</h3>
+              <p className="text-sm leading-relaxed text-slate-600">{d}</p>
+            </Card>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {/* ============== FEATURED EXPERIMENTS ============== */}
+    <section className="page-container mt-20">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="section-title text-3xl">Start with the basics</h2>
+          <p className="mt-2 text-slate-600">The first six experiments, in syllabus order.</p>
+        </div>
+        <Link to="/modules" className="btn-secondary">
+          All experiments <ArrowRight size={16} />
+        </Link>
+      </div>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {experiments.slice(0, 6).map((e) => (
+          <ExperimentCard key={e.id} experiment={e} />
+        ))}
+      </div>
+    </section>
+
+    {/* ============== CTA ============== */}
+    <section className="page-container mt-20">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 to-[#154de1] px-6 py-12 text-center text-white sm:px-12">
+        <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
+        <div aria-hidden className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-emerald-300/20 blur-2xl" />
+        <h2 className="relative text-2xl font-bold tracking-tight sm:text-3xl">
+          Ready to see what a pixel can do?
+        </h2>
+        <p className="relative mx-auto mt-3 max-w-xl text-white/85">
+          Open any experiment, drop in your own image, and start experimenting. No account, no install.
+        </p>
+        <div className="relative mt-7 flex flex-wrap justify-center gap-3">
+          <Link to="/modules" className="btn bg-white font-semibold text-[#154de1] hover:bg-white/90">
+            Browse modules <ArrowRight size={16} />
+          </Link>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn border border-white/40 text-white hover:bg-white/10"
+          >
+            View source
+          </a>
+        </div>
+      </div>
     </section>
   </div>
 );
