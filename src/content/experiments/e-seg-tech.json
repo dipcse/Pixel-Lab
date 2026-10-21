@@ -1,6 +1,6 @@
 {
   "id": "e-seg-tech",
-  "moduleId": "m4",
+  "moduleId": "m6",
   "title": "Image Segmentation — Thresholding & Contours",
   "aim": "Compare Global, Otsu's automatic, and Adaptive thresholding, and annotate detected objects with bounding boxes.",
   "difficulty": "Advanced",

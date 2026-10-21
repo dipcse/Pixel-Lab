@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Clock, ArrowRight } from "lucide-react";
 import type { Experiment } from "../../types";
+import { getExperimentSequence } from "../../lib/experiments";
 import { Badge } from "../common/Badge";
 
 export const ExperimentCard: React.FC<{ experiment: Experiment }> = ({
@@ -11,6 +12,11 @@ export const ExperimentCard: React.FC<{ experiment: Experiment }> = ({
     to={`/experiments/${experiment.id}`}
     className="card p-5 flex flex-col gap-3 group hover:border-brand-300"
   >
+    {getExperimentSequence(experiment.id) !== undefined && (
+      <span className="font-mono text-xs font-semibold tracking-wide text-brand-600">
+        {String(getExperimentSequence(experiment.id)).padStart(2, "0")}
+      </span>
+    )}
     <div className="flex items-start justify-between gap-3">
       <h4 className="font-semibold text-slate-900 group-hover:text-brand-700">
         {experiment.title}

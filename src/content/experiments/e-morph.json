@@ -1,6 +1,6 @@
 {
   "id": "e-morph",
-  "moduleId": "m3",
+  "moduleId": "m5",
   "title": "Morphological Image Processing",
   "aim": "Apply binary morphology — Erosion, Dilation, Opening, Closing, and Gradient — and observe how each probes shape with a structuring element.",
   "difficulty": "Intermediate",

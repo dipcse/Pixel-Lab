@@ -458,6 +458,88 @@ export const Home: React.FC = () => (
       </div>
     </section>
 
+    <section className="page-container mt-20">
+      <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 sm:p-10">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Main Description */}
+          <div className="lg:col-span-7">
+            <span className="inline-block rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700">
+              About The Platform
+            </span>
+            <h2 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">
+              Digital Image Processing Virtual Lab
+            </h2>
+            <p className="mt-4 leading-relaxed text-slate-600">
+              An interactive learning platform designed to strengthen fundamental concepts for undergraduate students. Through guided experiments, theoretical overviews, and self-evaluation modules, students can explore key image processing principles in real time.
+            </p>
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-sm text-amber-900">
+              <strong className="font-semibold text-amber-950">Learning Focus:</strong> The goal of this lab is conceptual clarity and experimentation, not programming or writing code. Please review the background material and procedures prior to running simulations for the best experience.
+            </div>
+          </div>
+
+          {/* Mentorship & Credits */}
+          <div className="flex flex-col justify-between gap-6 lg:col-span-5 lg:border-l lg:border-slate-200 lg:pl-10">
+            {/* Faculty Advisor */}
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Mentors & Guidance
+              </h3>
+              <div className="mt-2">
+                <p className="text-base font-semibold text-slate-900">Dr. A. J. Shikalgar</p>
+                <p className="text-xs font-medium text-slate-500">Controller of Examination, ADCET</p>
+              </div>
+            </div>
+
+            {/* Student Creators */}
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Created & Developed By
+              </h3>
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-slate-800">
+                <a
+                  href="https://github.com/siddhantkore"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-brand-700 transition-colors hover:text-brand-800 hover:underline"
+                >
+                  Siddhant Kore
+                </a>
+                <span className="text-slate-300">•</span>
+                <a
+                  href="https://github.com/HarshadJamdar"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-brand-700 transition-colors hover:text-brand-800 hover:underline"
+                >
+                  Harshad Jamdar
+                </a>
+                <span className="text-slate-300">•</span>
+                <a
+                  href="https://github.com/SumeetBhosale17/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-brand-700 transition-colors hover:text-brand-800 hover:underline"
+                >
+                  Sumeet Bhosale
+                </a>
+              </div>
+            </div>
+
+            {/* Textbooks */}
+            <div className="border-t border-slate-200/80 pt-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Primary References
+              </h3>
+              <ul className="mt-2 space-y-1 text-xs leading-normal text-slate-600">
+                <li>1. <em>Digital Image Processing (3rd Ed.)</em> – R. C. Gonzalez & R. E. Woods</li>
+                <li>2. <em>Fundamentals of Digital Image Processing</em> – A. K. Jain</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     {/* ============== CTA ============== */}
     <section className="page-container mt-20">
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 to-[#154de1] px-6 py-12 text-center text-white sm:px-12">
