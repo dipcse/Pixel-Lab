@@ -1,0 +1,46 @@
+Pixel-Lab Non-Commercial License
+
+Copyright (c) 2026 Arifa Shikalgar (https://github.com/dipcse)
+All rights reserved.
+
+1. Ownership
+All rights, title, and intellectual property in and to Pixel-Lab, including its
+source code, structure, and educational materials (the "Software"), remain
+exclusively with the Copyright Holder.
+
+2. Non-Commercial Open-Source Grant
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+the Software to view, use, copy, modify, merge, publish, and distribute the
+Software solely for personal, educational, academic, or research (non-commercial)
+purposes, subject to the following conditions:
+  - The above copyright notice and this license notice shall be included in all
+    copies or substantial portions of the Software.
+  - Any modified versions must clearly state the changes made and retain this
+    license.
+
+3. Commercial Use Restriction
+Commercialization of the Software—in whole or in part—is strictly prohibited
+without prior written permission and a separate commercial license from the
+Copyright Holder. Restricted commercial uses include, without limitation:
+  - Selling, licensing, or distributing the Software or derivative works for
+    monetary or commercial consideration.
+  - Hosting or offering the Software as a paid, subscription, or ad-monetized
+    service (SaaS / commercial platform).
+  - Integrating the Software into proprietary or commercial products or
+    paid training programs.
+
+4. Contributions
+By submitting a pull request or contribution to this repository, you agree that
+your contribution will be licensed under this same license, while overall
+project ownership remains with the Copyright Holder.
+
+5. Disclaimer of Warranty & Limitation of Liability
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OF THE SOFTWARE.
+
+For commercial licensing inquiries, contact:
+Arifa Shikalgar — dipcse.ajs@gmail.com
+Repository: https://github.com/dipcse/Pixel-Lab
