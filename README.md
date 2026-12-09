@@ -82,4 +82,4 @@ Contributions for bug fixes, UI improvements, and new DIP experiments are welcom
 
 ## License
 
-All intellectual property rights belong to the owner (**Arifa Shikalgar**). Pixel-Lab is open-source for **personal, educational, academic, and non-commercial use**. Any commercial use or monetization requires prior written permission from the owner. See [LICENSE](./LICENSE) for full terms.
+All intellectual property rights belong to the owner (**Dr. A. J. Shikalgar**). Pixel-Lab is open-source for **personal, educational, academic, and non-commercial use**. Any commercial use or monetization requires prior written permission from the owner. See [LICENSE](./LICENSE) for full terms.
